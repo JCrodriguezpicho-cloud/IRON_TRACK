@@ -219,6 +219,136 @@ button:disabled { opacity:.45; cursor:not-allowed }
       fill: var(--muted);
       font-size: 10px;
     }  
+
+/* =========================================
+   IRON TRACK - PANTALLA PREMIUM DE INICIO
+========================================= */
+
+#ironSplash {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #17191d;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+
+#ironSplash.splash-hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.splash-logo {
+  width: 112px;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #d9ac52;
+  border-radius: 24px;
+  background: linear-gradient(145deg, #292c32, #1b1d22);
+  box-shadow: 0 0 25px rgba(217, 172, 82, 0.13);
+  animation: splashLogoIn 0.8s ease both;
+}
+
+.splash-logo span {
+  color: #d9ac52;
+  font-size: 48px;
+  font-weight: 900;
+  letter-spacing: -3px;
+}
+
+.splash-title {
+  margin-top: 25px;
+  color: #d9ac52;
+  font-size: 29px;
+  font-weight: 900;
+  letter-spacing: 4px;
+  animation: splashTextIn 0.8s ease 0.2s both;
+}
+
+.splash-subtitle {
+  margin-top: 9px;
+  color: #aeb3bb;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  animation: splashTextIn 0.8s ease 0.35s both;
+}
+
+.splash-progress {
+  width: 155px;
+  height: 3px;
+  margin-top: 35px;
+  background: #34383f;
+  border-radius: 10px;
+  overflow: hidden;
+  animation: splashTextIn 0.8s ease 0.4s both;
+}
+
+.splash-progress-bar {
+  width: 100%;
+  height: 100%;
+  background: #d9ac52;
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: splashProgress 1.5s ease forwards;
+}
+
+.splash-tagline {
+  margin-top: 20px;
+  color: #d9ac52;
+  font-size: 10px;
+  letter-spacing: 2px;
+  animation: splashTextIn 0.8s ease 0.5s both;
+}
+
+@keyframes splashLogoIn {
+  from {
+    opacity: 0;
+    transform: scale(0.75) translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes splashTextIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes splashProgress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ironSplash,
+  #ironSplash * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .splash-progress-bar {
+    transform: scaleX(1);
+  }
+}
   
 </style>
 
@@ -226,8 +356,37 @@ button:disabled { opacity:.45; cursor:not-allowed }
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 
+
 <body>
+
+<!-- PANTALLA PREMIUM DE BIENVENIDA -->
+<div id="ironSplash">
+
+  <div class="splash-logo">
+    <span>IT</span>
+  </div>
+
+  <div class="splash-title">
+    IRON TRACK
+  </div>
+
+  <div class="splash-subtitle">
+    GYM · TRAINING LOG
+  </div>
+
+  <div class="splash-progress">
+    <div class="splash-progress-bar"></div>
+  </div>
+
+  <div class="splash-tagline">
+    DISCIPLINE · STRENGTH · PROGRESS
+  </div>
+
+</div>
+
+<!-- APLICACIÓN PRINCIPAL -->
 <main>
+
 <header>
   <div class="logo">IT</div>
   <div>
@@ -1378,10 +1537,32 @@ document.addEventListener("click", event => {
   }
 }
 
-init().catch(error => {
-  console.error(error);
-  notify("No se pudo abrir el almacenamiento. Comprueba el navegador.");
-});
+const splashStartedAt = Date.now();
+
+init()
+  .catch(error => {
+    console.error(error);
+    notify("No se pudo abrir el almacenamiento. Comprueba el navegador.");
+  })
+  .finally(() => {
+    const splash = document.getElementById("ironSplash");
+
+    if (!splash) return;
+
+    // Mantener la presentación al menos 1.5 segundos.
+    const elapsed = Date.now() - splashStartedAt;
+    const remaining = Math.max(0, 1500 - elapsed);
+
+    setTimeout(() => {
+      splash.classList.add("splash-hide");
+
+      // Retirar la pantalla después de la transición.
+      setTimeout(() => {
+        splash.remove();
+      }, 500);
+
+    }, remaining);
+  });
 
 /* ----------------------------------------------------
    CATÁLOGO DE MEDIDAS ANTROPOMÉTRICAS (15 MEDIDAS)
