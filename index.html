@@ -2107,11 +2107,11 @@ function renderProgressiveChart() {
   const ns = "http://www.w3.org/2000/svg";
   const width = 520, height = 270, padX = 48, padTop = 30, padBottom = 42;
   const plotH = height - padTop - padBottom;
+  const baselineY = height - padBottom;
 
   const defs = document.createElementNS(ns, "defs");
   svg.appendChild(defs);
 
-  // Escalas independientes para Peso (eje izq) y Repeticiones (eje der)
   const calcRange = vals => {
     let min = Math.min(...vals), max = Math.max(...vals);
     if (min === max) { min = Math.max(0, min - 4); max = max + 4; }
@@ -2127,11 +2127,11 @@ function renderProgressiveChart() {
     : padX + (i * (width - 2 * padX) / (rawList.length - 1));
 
   const getY = (val, range) =>
-    height - padBottom - ((val - range.min) / (range.max - range.min)) * plotH;
+    baselineY - ((val - range.min) / (range.max - range.min)) * plotH;
 
-  // Líneas de guía + etiquetas de ejes Y
+  // Líneas de guía + ejes Y
   for (let g = 0; g <= 3; g++) {
-    const y = height - padBottom - (g * plotH / 3);
+    const y = baselineY - (g * plotH / 3);
     const line = document.createElementNS(ns, "line");
     line.setAttribute("x1", padX); line.setAttribute("y1", y);
     line.setAttribute("x2", width - padX); line.setAttribute("y2", y);
@@ -2157,61 +2157,113 @@ function renderProgressiveChart() {
     svg.appendChild(tRight);
   }
 
-  // Función auxiliar para dibujar una serie con degradados en transiciones y planos
+  // Calcular puntos y aplicar micro-desfase si ambas líneas coinciden en altura
+  const weightPoints = rawList.map((d, i) => ({ x: getX(i), y: getY(d.weight, wRange), val: d.weight }));
+  const repsPoints = rawList.map((d, i) => ({ x: getX(i), y: getY(d.reps, rRange), val: d.reps }));
+
+  for (let i = 0; i < rawList.length; i++) {
+    if (Math.abs(weightPoints[i].y - repsPoints[i].y) < 4) {
+      weightPoints[i].y -= 3;
+      repsPoints[i].y += 3;
+    }
+  }
+
+  // Dibujar serie con curvas Bézier, área neón y persistencia de color
   const drawSeries = (points, upColor, downColor, idPrefix, labelOffset, suffix) => {
-    let prevDir = 0; // 1 = sube, -1 = baja, 0 = igual/inicio
+    const clampY = y => Math.max(padTop - 6, Math.min(baselineY, y));
+    let currentColor = upColor; // Color inicial por defecto
+    const nodeColors = [currentColor];
 
     for (let i = 0; i < points.length - 1; i++) {
-      const p1 = points[i], p2 = points[i + 1];
-      const dir = p2.val > p1.val ? 1 : p2.val < p1.val ? -1 : 0;
+      const p0 = i > 0 ? points[i - 1] : points[0];
+      const p1 = points[i];
+      const p2 = points[i + 1];
+      const p3 = i < points.length - 2 ? points[i + 2] : p2;
 
-      let startColor, endColor;
-      if (dir === 1) {
-        startColor = prevDir === -1 ? downColor : upColor;
+      let startColor = currentColor;
+      let endColor = currentColor;
+
+      if (p2.val > p1.val) {
         endColor = upColor;
-      } else if (dir === -1) {
-        startColor = prevDir === 1 ? upColor : downColor;
+        startColor = currentColor; // Si venía bajando hace degradado; si venía subiendo sigue sólido
+      } else if (p2.val < p1.val) {
         endColor = downColor;
+        startColor = currentColor; // Si venía subiendo hace degradado; si venía bajando sigue sólido
       } else {
-        // Se mantiene: degradado entre ambos colores
-        startColor = prevDir === -1 ? downColor : upColor;
-        endColor = prevDir === -1 ? upColor : downColor;
+        // Se mantiene: conserva exactamente el último color
+        startColor = currentColor;
+        endColor = currentColor;
       }
 
-      const gradId = `${idPrefix}_grad_${i}`;
-      const grad = document.createElementNS(ns, "linearGradient");
-      grad.setAttribute("id", gradId);
-      grad.setAttribute("gradientUnits", "userSpaceOnUse");
-      grad.setAttribute("x1", p1.x); grad.setAttribute("y1", p1.y);
-      grad.setAttribute("x2", p2.x); grad.setAttribute("y2", p2.y);
+      currentColor = endColor;
+      nodeColors.push(endColor);
+
+      const tension = 0.2;
+      const cp1x = p1.x + (p2.x - p0.x) * tension;
+      const cp1y = clampY(p1.y + (p2.y - p0.y) * tension);
+      const cp2x = p2.x - (p3.x - p1.x) * tension;
+      const cp2y = clampY(p2.y - (p3.y - p1.y) * tension);
+
+      // Degradado del trazo
+      const strokeGradId = `${idPrefix}_stroke_${i}`;
+      const strokeGrad = document.createElementNS(ns, "linearGradient");
+      strokeGrad.setAttribute("id", strokeGradId);
+      strokeGrad.setAttribute("gradientUnits", "userSpaceOnUse");
+      strokeGrad.setAttribute("x1", p1.x); strokeGrad.setAttribute("y1", p1.y);
+      strokeGrad.setAttribute("x2", p2.x); strokeGrad.setAttribute("y2", p2.y);
 
       const s1 = document.createElementNS(ns, "stop");
       s1.setAttribute("offset", "0%"); s1.setAttribute("stop-color", startColor);
       const s2 = document.createElementNS(ns, "stop");
       s2.setAttribute("offset", "100%"); s2.setAttribute("stop-color", endColor);
-      grad.appendChild(s1); grad.appendChild(s2);
-      defs.appendChild(grad);
+      strokeGrad.appendChild(s1); strokeGrad.appendChild(s2);
+      defs.appendChild(strokeGrad);
 
-      const seg = document.createElementNS(ns, "line");
-      seg.setAttribute("x1", p1.x); seg.setAttribute("y1", p1.y);
-      seg.setAttribute("x2", p2.x); seg.setAttribute("y2", p2.y);
-      seg.setAttribute("stroke", `url(#${gradId})`);
-      seg.setAttribute("stroke-width", "3.5");
-      seg.setAttribute("stroke-linecap", "round");
-      seg.style.filter = `drop-shadow(0px 0px 6px ${endColor}99)`;
-      svg.appendChild(seg);
+      // Degradado vertical semitransparente para el área
+      const areaGradId = `${idPrefix}_area_${i}`;
+      const areaGrad = document.createElementNS(ns, "linearGradient");
+      areaGrad.setAttribute("id", areaGradId);
+      areaGrad.setAttribute("gradientUnits", "userSpaceOnUse");
+      areaGrad.setAttribute("x1", 0); areaGrad.setAttribute("y1", padTop);
+      areaGrad.setAttribute("x2", 0); areaGrad.setAttribute("y2", baselineY);
 
-      prevDir = dir;
+      const a1 = document.createElementNS(ns, "stop");
+      a1.setAttribute("offset", "0%");
+      a1.setAttribute("stop-color", endColor);
+      a1.setAttribute("stop-opacity", "0.22");
+      const a2 = document.createElementNS(ns, "stop");
+      a2.setAttribute("offset", "100%");
+      a2.setAttribute("stop-color", endColor);
+      a2.setAttribute("stop-opacity", "0.0");
+      areaGrad.appendChild(a1); areaGrad.appendChild(a2);
+      defs.appendChild(areaGrad);
+
+      // Área bajo la curva
+      const areaPath = document.createElementNS(ns, "path");
+      areaPath.setAttribute(
+        "d",
+        `M ${p1.x} ${baselineY} L ${p1.x} ${p1.y} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p2.x} ${p2.y} L ${p2.x} ${baselineY} Z`
+      );
+      areaPath.setAttribute("fill", `url(#${areaGradId})`);
+      svg.appendChild(areaPath);
+
+      // Trazo curvo neón
+      const curvePath = document.createElementNS(ns, "path");
+      curvePath.setAttribute(
+        "d",
+        `M ${p1.x} ${p1.y} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p2.x} ${p2.y}`
+      );
+      curvePath.setAttribute("fill", "none");
+      curvePath.setAttribute("stroke", `url(#${strokeGradId})`);
+      curvePath.setAttribute("stroke-width", "3.5");
+      curvePath.setAttribute("stroke-linecap", "round");
+      curvePath.style.filter = `drop-shadow(0px 0px 6px ${endColor}99)`;
+      svg.appendChild(curvePath);
     }
 
-    // Puntos y etiquetas de valor
+    // Puntos y etiquetas
     points.forEach((pt, i) => {
-      let ptColor = upColor;
-      if (i > 0) {
-        if (pt.val > points[i - 1].val) ptColor = upColor;
-        else if (pt.val < points[i - 1].val) ptColor = downColor;
-        else ptColor = "#f7f5f0";
-      }
+      const ptColor = nodeColors[i] || upColor;
 
       const circle = document.createElementNS(ns, "circle");
       circle.setAttribute("cx", pt.x); circle.setAttribute("cy", pt.y);
@@ -2231,13 +2283,10 @@ function renderProgressiveChart() {
     });
   };
 
-  const weightPoints = rawList.map((d, i) => ({ x: getX(i), y: getY(d.weight, wRange), val: d.weight }));
-  const repsPoints = rawList.map((d, i) => ({ x: getX(i), y: getY(d.reps, rRange), val: d.reps }));
-
   drawSeries(weightPoints, PROG_COLORS.weightUp, PROG_COLORS.weightDown, "w", -10, "kg");
   drawSeries(repsPoints, PROG_COLORS.repsUp, PROG_COLORS.repsDown, "r", 16, "r");
 
-  // Etiquetas de fechas en el eje X
+  // Fechas en eje X
   rawList.forEach((d, i) => {
     const txtDate = document.createElementNS(ns, "text");
     txtDate.setAttribute("x", getX(i));
