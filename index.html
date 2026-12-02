@@ -1853,7 +1853,13 @@ function renderChart() {
   svg.innerHTML = "";
   if (!rawPoints.length) return;
 
+  const ns = "http://www.w3.org/2000/svg";
   const width = 500, height = 250, padding = 45;
+  const baselineY = height - padding;
+  const clampY = y => Math.max(padding - 8, Math.min(baselineY, y));
+
+  const UP_COLOR = "#39ff14";   // Verde fosforescente (sube)
+  const DOWN_COLOR = "#ff6d00"; // Naranja fosforescente (baja)
 
   // 2. Calcular Mínimo y Máximo real para la escala
   const values = rawPoints.map(d => d.value);
@@ -1871,95 +1877,140 @@ function renderChart() {
 
   // Coordenadas X e Y para cada punto
   const points = rawPoints.map((pt, i) => {
-    const x = rawPoints.length === 1 ? width / 2 : padding + (i * (width - 2 * padding) / (rawPoints.length - 1));
+    const x = rawPoints.length === 1
+      ? width / 2
+      : padding + (i * (width - 2 * padding) / (rawPoints.length - 1));
     const ratio = (pt.value - minVal) / (maxVal - minVal);
-    const y = height - padding - (ratio * (height - 2 * padding));
+    const y = baselineY - (ratio * (height - 2 * padding));
     return { x, y, week: pt.week, value: pt.value };
   });
 
-  // 3. Crear el degradado SVG (Área bajo la curva)
-  const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
-  const gradient = document.createElementNS("http://www.w3.org/2000/svg", "linearGradient");
-  gradient.setAttribute("id", "cryptoGradient");
-  gradient.setAttribute("x1", "0%"); gradient.setAttribute("y1", "0%");
-  gradient.setAttribute("x2", "0%"); gradient.setAttribute("y2", "100%");
-
-  const stop1 = document.createElementNS("http://www.w3.org/2000/svg", "stop");
-  stop1.setAttribute("offset", "0%"); stop1.setAttribute("stop-color", "var(--neon)"); stop1.setAttribute("stop-opacity", "0.35");
-  const stop2 = document.createElementNS("http://www.w3.org/2000/svg", "stop");
-  stop2.setAttribute("offset", "100%"); stop2.setAttribute("stop-color", "var(--neon)"); stop2.setAttribute("stop-opacity", "0.0");
-
-  gradient.appendChild(stop1);
-  gradient.appendChild(stop2);
-  defs.appendChild(gradient);
+  const defs = document.createElementNS(ns, "defs");
   svg.appendChild(defs);
 
-  // 4. Dibujar líneas de guía de fondo (Grid lines)
+  // 3. Dibujar líneas de guía de fondo (Grid lines)
   const gridSteps = 3;
   for (let g = 0; g <= gridSteps; g++) {
-    const gridY = height - padding - (g * (height - 2 * padding) / gridSteps);
-    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    const gridY = baselineY - (g * (height - 2 * padding) / gridSteps);
+    const line = document.createElementNS(ns, "line");
     line.setAttribute("x1", padding); line.setAttribute("y1", gridY);
     line.setAttribute("x2", width - padding); line.setAttribute("y2", gridY);
     line.setAttribute("class", "chart-grid");
     svg.appendChild(line);
   }
 
-  // 5. Generar rutas de curvas suaves (Ondas Bézier)
-  let pathD = `M ${points[0].x} ${points[0].y}`;
-  
-  if (points.length > 1) {
-    for (let i = 0; i < points.length - 1; i++) {
-      const p0 = i > 0 ? points[i - 1] : points[0];
-      const p1 = points[i];
-      const p2 = points[i + 1];
-      const p3 = i < points.length - 2 ? points[i + 2] : p2;
+  // 4. Dibujar curvas suaves por segmento con persistencia de color y degradado en cambios
+  let currentColor = UP_COLOR;
+  const nodeColors = [currentColor];
 
-      // Factor de tensión para suavizar las ondas
-      const tension = 0.2;
-      const cp1x = p1.x + (p2.x - p0.x) * tension;
-      const cp1y = p1.y + (p2.y - p0.y) * tension;
-      const cp2x = p2.x - (p3.x - p1.x) * tension;
-      const cp2y = p2.y - (p3.y - p1.y) * tension;
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = i > 0 ? points[i - 1] : points[0];
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const p3 = i < points.length - 2 ? points[i + 2] : p2;
 
-      pathD += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p2.x} ${p2.y}`;
+    let startColor = currentColor;
+    let endColor = currentColor;
+
+    if (p2.value > p1.value) {
+      endColor = UP_COLOR;
+      startColor = currentColor; // Si venía bajando hace degradado; si venía subiendo sigue sólido
+    } else if (p2.value < p1.value) {
+      endColor = DOWN_COLOR;
+      startColor = currentColor; // Si venía subiendo hace degradado; si venía bajando sigue sólido
+    } else {
+      // Se mantiene: conserva exactamente el último color sólido
+      startColor = currentColor;
+      endColor = currentColor;
     }
+
+    currentColor = endColor;
+    nodeColors.push(endColor);
+
+    // Puntos de control Bézier
+    const tension = 0.2;
+    const cp1x = p1.x + (p2.x - p0.x) * tension;
+    const cp1y = clampY(p1.y + (p2.y - p0.y) * tension);
+    const cp2x = p2.x - (p3.x - p1.x) * tension;
+    const cp2y = clampY(p2.y - (p3.y - p1.y) * tension);
+
+    // Degradado horizontal para el trazo de la curva
+    const strokeGradId = `anthro_stroke_${i}`;
+    const strokeGrad = document.createElementNS(ns, "linearGradient");
+    strokeGrad.setAttribute("id", strokeGradId);
+    strokeGrad.setAttribute("gradientUnits", "userSpaceOnUse");
+    strokeGrad.setAttribute("x1", p1.x); strokeGrad.setAttribute("y1", p1.y);
+    strokeGrad.setAttribute("x2", p2.x); strokeGrad.setAttribute("y2", p2.y);
+
+    const s1 = document.createElementNS(ns, "stop");
+    s1.setAttribute("offset", "0%"); s1.setAttribute("stop-color", startColor);
+    const s2 = document.createElementNS(ns, "stop");
+    s2.setAttribute("offset", "100%"); s2.setAttribute("stop-color", endColor);
+    strokeGrad.appendChild(s1); strokeGrad.appendChild(s2);
+    defs.appendChild(strokeGrad);
+
+    // Degradado vertical semitransparente para el área bajo la curva
+    const areaGradId = `anthro_area_${i}`;
+    const areaGrad = document.createElementNS(ns, "linearGradient");
+    areaGrad.setAttribute("id", areaGradId);
+    areaGrad.setAttribute("gradientUnits", "userSpaceOnUse");
+    areaGrad.setAttribute("x1", 0); areaGrad.setAttribute("y1", padding);
+    areaGrad.setAttribute("x2", 0); areaGrad.setAttribute("y2", baselineY);
+
+    const a1 = document.createElementNS(ns, "stop");
+    a1.setAttribute("offset", "0%"); a1.setAttribute("stop-color", endColor); a1.setAttribute("stop-opacity", "0.30");
+    const a2 = document.createElementNS(ns, "stop");
+    a2.setAttribute("offset", "100%"); a2.setAttribute("stop-color", endColor); a2.setAttribute("stop-opacity", "0.0");
+    areaGrad.appendChild(a1); areaGrad.appendChild(a2);
+    defs.appendChild(areaGrad);
+
+    // Área sombreada del segmento
+    const areaPath = document.createElementNS(ns, "path");
+    areaPath.setAttribute(
+      "d",
+      `M ${p1.x} ${baselineY} L ${p1.x} ${p1.y} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p2.x} ${p2.y} L ${p2.x} ${baselineY} Z`
+    );
+    areaPath.setAttribute("fill", `url(#${areaGradId})`);
+    svg.appendChild(areaPath);
+
+    // Línea curva neón del segmento
+    const curvePath = document.createElementNS(ns, "path");
+    curvePath.setAttribute(
+      "d",
+      `M ${p1.x} ${p1.y} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p2.x} ${p2.y}`
+    );
+    curvePath.setAttribute("fill", "none");
+    curvePath.setAttribute("stroke", `url(#${strokeGradId})`);
+    curvePath.setAttribute("stroke-width", "3.5");
+    curvePath.setAttribute("stroke-linecap", "round");
+    curvePath.style.filter = `drop-shadow(0px 0px 7px ${endColor}99)`;
+    svg.appendChild(curvePath);
   }
 
-  // Ruta para el área sombreada con degradado
-  const baselineY = height - padding;
-  let areaD = `M ${points[0].x} ${baselineY} L ${points[0].x} ${points[0].y}`;
-  if (points.length > 1) {
-    // Extraer la porción de curvas de la línea para el área
-    const curveOnly = pathD.substring(pathD.indexOf(" "));
-    areaD += curveOnly;
-    areaD += ` L ${points[points.length - 1].x} ${baselineY} Z`;
-  } else {
-    areaD += ` L ${points[0].x} ${baselineY} Z`;
-  }
+  // 5. Dibujar puntos, valores y etiquetas del eje X
+  points.forEach((pt, i) => {
+    const ptColor = nodeColors[i] || UP_COLOR;
 
-  // Pintar el área con degradado
-  const areaPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  areaPath.setAttribute("d", areaD);
-  areaPath.setAttribute("fill", "url(#cryptoGradient)");
-  svg.appendChild(areaPath);
+    const circle = document.createElementNS(ns, "circle");
+    circle.setAttribute("cx", pt.x);
+    circle.setAttribute("cy", pt.y);
+    circle.setAttribute("r", "5");
+    circle.setAttribute("fill", "#121417");
+    circle.setAttribute("stroke", ptColor);
+    circle.setAttribute("stroke-width", "2.5");
+    circle.style.cursor = "pointer";
 
-  // 6. Dibujar la línea principal con ondas de neón
-  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("d", pathD);
-  path.setAttribute("class", "chart-line");
-  svg.appendChild(path);
+    const txtVal = document.createElementNS(ns, "text");
+    txtVal.setAttribute("x", pt.x);
+    txtVal.setAttribute("y", pt.y - 10);
+    txtVal.setAttribute("class", "chart-value-label");
+    txtVal.textContent = pt.value;
 
-  // 7. Dibujar puntos, valores y etiquetas del eje X
-  points.forEach((pt) => {
-    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-    circle.setAttribute("cx", pt.x); circle.setAttribute("cy", pt.y); circle.setAttribute("r", "5"); circle.setAttribute("class", "chart-point");
-    
-    const txtVal = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    txtVal.setAttribute("x", pt.x); txtVal.setAttribute("y", pt.y - 10); txtVal.setAttribute("class", "chart-value-label"); txtVal.textContent = pt.value;
-
-    const txtWeek = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    txtWeek.setAttribute("x", pt.x); txtWeek.setAttribute("y", height - 15); txtWeek.setAttribute("class", "chart-axis-text"); txtWeek.setAttribute("text-anchor", "middle");
+    const txtWeek = document.createElementNS(ns, "text");
+    txtWeek.setAttribute("x", pt.x);
+    txtWeek.setAttribute("y", height - 15);
+    txtWeek.setAttribute("class", "chart-axis-text");
+    txtWeek.setAttribute("text-anchor", "middle");
     txtWeek.textContent = pt.week;
 
     svg.appendChild(circle);
