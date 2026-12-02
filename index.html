@@ -349,6 +349,44 @@ button:disabled { opacity:.45; cursor:not-allowed }
     transform: scaleX(1);
   }
 }
+  /* --- NUEVO: Módulo Carga Progresiva Neón --- */
+.prog-source-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0;
+}
+.prog-source-btn {
+  margin-top: 0;
+  background: #2a2e35;
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+.prog-source-btn.active {
+  background: var(--gold);
+  color: #17191d;
+  border-color: var(--gold);
+}
+.prog-legend {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--muted);
+  margin: 10px 0 4px;
+}
+.prog-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.prog-swatch {
+  width: 16px;
+  height: 4px;
+  border-radius: 4px;
+  display: inline-block;
+}
   
 </style>
 
@@ -401,6 +439,7 @@ button:disabled { opacity:.45; cursor:not-allowed }
     <button class="tab-btn active" onclick="switchTab('gym')">🏋️ Gym Log</button>
     <button class="tab-btn" onclick="switchTab('anthro-form')">📏 Medir Antropometría</button>
     <button class="tab-btn" onclick="switchTab('anthro-reports')">📊 Reportes & Gráficos</button>
+    <button class="tab-btn" onclick="switchTab('progressive')">📈 Carga Progresiva</button>
   </nav>  
 <div id="tab-gym">
 <section id="welcome" class="panel">
@@ -580,7 +619,53 @@ button:disabled { opacity:.45; cursor:not-allowed }
       </div>
     </section>
   </div>  
-  
+<!-- NUEVO: SECCIÓN 4: CARGA PROGRESIVA -->
+<div id="tab-progressive" hidden>
+  <section class="panel">
+    <h2>Carga Progresiva</h2>
+    <p>Elige una única fuente de datos para visualizar la evolución de peso y repeticiones.</p>
+
+    <div class="prog-source-switch">
+      <button id="progSrcDbBtn" class="prog-source-btn active" onclick="setProgressiveSource('db')">
+        💾 IndexedDB (Local)
+      </button>
+      <button id="progSrcExcelBtn" class="prog-source-btn" onclick="setProgressiveSource('excel')">
+        📂 Importar Excel (.xlsx)
+      </button>
+    </div>
+
+    <div id="progExcelBox" hidden>
+      <label for="progExcelInput">Cargar archivo Excel exportado de IRON TRACK:</label>
+      <input type="file" id="progExcelInput" accept=".xlsx, .xls" onchange="handleProgressiveExcelImport(event)">
+    </div>
+
+    <div id="progControls" hidden>
+      <label for="progExerciseSelect">Seleccionar ejercicio:</label>
+      <select id="progExerciseSelect" onchange="renderProgressiveChart()"></select>
+
+      <div class="prog-legend">
+        <span class="prog-legend-item"><span class="prog-swatch" style="background:#00e5ff; box-shadow:0 0 6px #00e5ff"></span> Peso sube</span>
+        <span class="prog-legend-item"><span class="prog-swatch" style="background:#ff1744; box-shadow:0 0 6px #ff1744"></span> Peso baja</span>
+        <span class="prog-legend-item"><span class="prog-swatch" style="background:linear-gradient(90deg,#00e5ff,#ff1744)"></span> Peso igual</span>
+        <span class="prog-legend-item"><span class="prog-swatch" style="background:#39ff14; box-shadow:0 0 6px #39ff14"></span> Reps suben</span>
+        <span class="prog-legend-item"><span class="prog-swatch" style="background:#ff6d00; box-shadow:0 0 6px #ff6d00"></span> Reps bajan</span>
+        <span class="prog-legend-item"><span class="prog-swatch" style="background:linear-gradient(90deg,#39ff14,#ff6d00)"></span> Reps igual</span>
+      </div>
+
+      <div class="chart-container" style="height: 340px;">
+        <svg id="progSVG" class="neon-chart" viewBox="0 0 520 270"></svg>
+      </div>
+
+      <div id="progStatusText" class="muted" style="text-align:center; margin-top:6px;"></div>
+
+      <button class="secondary danger" onclick="resetProgressiveModule()" style="margin-top: 14px;">
+        ❌ Cerrar y Limpiar Gráfico
+      </button>
+    </div>
+
+    <p id="progEmptyMsg" class="muted" hidden>No hay datos disponibles en la fuente seleccionada.</p>
+  </section>
+</div> 
 </main>
 
 <script>
@@ -1594,14 +1679,20 @@ function switchTab(tabId) {
   $("tab-gym").hidden = tabId !== "gym";
   $("tab-anthro-form").hidden = tabId !== "anthro-form";
   $("tab-anthro-reports").hidden = tabId !== "anthro-reports";
+  $("tab-progressive").hidden = tabId !== "progressive";
 
   document.querySelectorAll(".tab-btn").forEach((btn, idx) => {
-    btn.classList.toggle("active", 
+    btn.classList.toggle("active",
       (tabId === "gym" && idx === 0) ||
       (tabId === "anthro-form" && idx === 1) ||
-      (tabId === "anthro-reports" && idx === 2)
+      (tabId === "anthro-reports" && idx === 2) ||
+      (tabId === "progressive" && idx === 3)
     );
   });
+
+  if (tabId === "progressive" && progSource === "db") {
+    loadProgressiveFromDB();
+  }
 }
 
 /* ----------------------------------------------------
@@ -1878,7 +1969,307 @@ function renderChart() {
 }
 function nextChart() { if (importedAnthroData && currentChartIndex < importedAnthroData.metrics.length - 1) { currentChartIndex++; renderChart(); } }
 function prevChart() { if (importedAnthroData && currentChartIndex > 0) { currentChartIndex--; renderChart(); } }
-  
+
+/* ----------------------------------------------------
+   MÓDULO DE CARGA PROGRESIVA (PESO + REPETICIONES NEÓN)
+---------------------------------------------------- */
+let progSource = "db"; // "db" | "excel" (excluyentes)
+let progDataByExercise = new Map(); // exercise -> [{ date, weight, reps }]
+
+const PROG_COLORS = {
+  weightUp: "#00e5ff",   // Azul fosforescente
+  weightDown: "#ff1744", // Rojo fosforescente
+  repsUp: "#39ff14",     // Verde fosforescente
+  repsDown: "#ff6d00"    // Naranja fosforescente
+};
+
+function setProgressiveSource(source) {
+  progSource = source;
+  progDataByExercise.clear();
+
+  $("progSrcDbBtn").classList.toggle("active", source === "db");
+  $("progSrcExcelBtn").classList.toggle("active", source === "excel");
+  $("progExcelBox").hidden = source !== "excel";
+  $("progControls").hidden = true;
+  $("progEmptyMsg").hidden = true;
+  $("progSVG").innerHTML = "";
+
+  if (source === "db") {
+    if ($("progExcelInput")) $("progExcelInput").value = "";
+    loadProgressiveFromDB();
+  } else {
+    notify("Selecciona el archivo Excel exportado para graficar.");
+  }
+}
+
+async function loadProgressiveFromDB() {
+  await refresh();
+  progDataByExercise.clear();
+
+  if (!records.length) {
+    $("progControls").hidden = true;
+    $("progEmptyMsg").hidden = false;
+    $("progEmptyMsg").textContent = "Aún no hay entrenamientos guardados en IndexedDB.";
+    return;
+  }
+
+  // Un registro (Serie 1) por ejercicio y fecha
+  const grouped = new Map();
+  records.forEach(r => {
+    const exName = r.exercise || r.exerciseCode || "Sin nombre";
+    const key = `${exName}||${r.date}`;
+    grouped.set(key, {
+      exName,
+      date: r.date,
+      weight: Number(r.weight) || 0,
+      reps: Number(r.reps) || 0
+    });
+  });
+
+  grouped.forEach(item => {
+    if (!progDataByExercise.has(item.exName)) progDataByExercise.set(item.exName, []);
+    progDataByExercise.get(item.exName).push(item);
+  });
+
+  progDataByExercise.forEach(list => list.sort((a, b) => a.date.localeCompare(b.date)));
+  populateProgressiveExercises();
+}
+
+function handleProgressiveExcelImport(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const data = new Uint8Array(e.target.result);
+    const workbook = XLSX.read(data, { type: "array" });
+    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+    const json = XLSX.utils.sheet_to_json(sheet);
+
+    progDataByExercise.clear();
+    const grouped = new Map();
+
+    json.forEach(row => {
+      const exName = String(row["Ejercicio"] || "").trim();
+      const dateVal = String(row["Fecha"] || "").trim();
+      const weight = parseFloat(row["Peso (kg)"]);
+      const reps = parseFloat(row["Repeticiones"]);
+
+      if (!exName || !dateVal || isNaN(weight) || isNaN(reps)) return;
+
+      const key = `${exName}||${dateVal}`;
+      grouped.set(key, { exName, date: dateVal, weight, reps });
+    });
+
+    grouped.forEach(item => {
+      if (!progDataByExercise.has(item.exName)) progDataByExercise.set(item.exName, []);
+      progDataByExercise.get(item.exName).push(item);
+    });
+
+    progDataByExercise.forEach(list => list.sort((a, b) => a.date.localeCompare(b.date)));
+    populateProgressiveExercises();
+    notify("Archivo Excel cargado en Carga Progresiva.");
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function populateProgressiveExercises() {
+  const select = $("progExerciseSelect");
+  select.innerHTML = "";
+
+  const exercises = [...progDataByExercise.keys()].sort();
+  if (!exercises.length) {
+    $("progControls").hidden = true;
+    $("progEmptyMsg").hidden = false;
+    $("progEmptyMsg").textContent = "No se encontraron registros válidos para graficar.";
+    return;
+  }
+
+  exercises.forEach(name => {
+    const opt = document.createElement("option");
+    opt.value = name;
+    opt.textContent = name;
+    select.appendChild(opt);
+  });
+
+  $("progEmptyMsg").hidden = true;
+  $("progControls").hidden = false;
+  renderProgressiveChart();
+}
+
+function renderProgressiveChart() {
+  const exName = $("progExerciseSelect").value;
+  const rawList = progDataByExercise.get(exName) || [];
+  const svg = $("progSVG");
+  svg.innerHTML = "";
+  if (!rawList.length) return;
+
+  const ns = "http://www.w3.org/2000/svg";
+  const width = 520, height = 270, padX = 48, padTop = 30, padBottom = 42;
+  const plotH = height - padTop - padBottom;
+
+  const defs = document.createElementNS(ns, "defs");
+  svg.appendChild(defs);
+
+  // Escalas independientes para Peso (eje izq) y Repeticiones (eje der)
+  const calcRange = vals => {
+    let min = Math.min(...vals), max = Math.max(...vals);
+    if (min === max) { min = Math.max(0, min - 4); max = max + 4; }
+    else { const d = max - min; min = Math.max(0, min - d * 0.2); max = max + d * 0.2; }
+    return { min, max };
+  };
+
+  const wRange = calcRange(rawList.map(d => d.weight));
+  const rRange = calcRange(rawList.map(d => d.reps));
+
+  const getX = i => rawList.length === 1
+    ? width / 2
+    : padX + (i * (width - 2 * padX) / (rawList.length - 1));
+
+  const getY = (val, range) =>
+    height - padBottom - ((val - range.min) / (range.max - range.min)) * plotH;
+
+  // Líneas de guía + etiquetas de ejes Y
+  for (let g = 0; g <= 3; g++) {
+    const y = height - padBottom - (g * plotH / 3);
+    const line = document.createElementNS(ns, "line");
+    line.setAttribute("x1", padX); line.setAttribute("y1", y);
+    line.setAttribute("x2", width - padX); line.setAttribute("y2", y);
+    line.setAttribute("class", "chart-grid");
+    svg.appendChild(line);
+
+    const wTick = (wRange.min + (g * (wRange.max - wRange.min) / 3)).toFixed(0);
+    const rTick = (rRange.min + (g * (rRange.max - rRange.min) / 3)).toFixed(0);
+
+    const tLeft = document.createElementNS(ns, "text");
+    tLeft.setAttribute("x", padX - 8); tLeft.setAttribute("y", y + 3);
+    tLeft.setAttribute("class", "chart-axis-text"); tLeft.setAttribute("text-anchor", "end");
+    tLeft.setAttribute("fill", PROG_COLORS.weightUp);
+    tLeft.textContent = `${wTick}kg`;
+
+    const tRight = document.createElementNS(ns, "text");
+    tRight.setAttribute("x", width - padX + 8); tRight.setAttribute("y", y + 3);
+    tRight.setAttribute("class", "chart-axis-text"); tRight.setAttribute("text-anchor", "start");
+    tRight.setAttribute("fill", PROG_COLORS.repsUp);
+    tRight.textContent = `${rTick}r`;
+
+    svg.appendChild(tLeft);
+    svg.appendChild(tRight);
+  }
+
+  // Función auxiliar para dibujar una serie con degradados en transiciones y planos
+  const drawSeries = (points, upColor, downColor, idPrefix, labelOffset, suffix) => {
+    let prevDir = 0; // 1 = sube, -1 = baja, 0 = igual/inicio
+
+    for (let i = 0; i < points.length - 1; i++) {
+      const p1 = points[i], p2 = points[i + 1];
+      const dir = p2.val > p1.val ? 1 : p2.val < p1.val ? -1 : 0;
+
+      let startColor, endColor;
+      if (dir === 1) {
+        startColor = prevDir === -1 ? downColor : upColor;
+        endColor = upColor;
+      } else if (dir === -1) {
+        startColor = prevDir === 1 ? upColor : downColor;
+        endColor = downColor;
+      } else {
+        // Se mantiene: degradado entre ambos colores
+        startColor = prevDir === -1 ? downColor : upColor;
+        endColor = prevDir === -1 ? upColor : downColor;
+      }
+
+      const gradId = `${idPrefix}_grad_${i}`;
+      const grad = document.createElementNS(ns, "linearGradient");
+      grad.setAttribute("id", gradId);
+      grad.setAttribute("gradientUnits", "userSpaceOnUse");
+      grad.setAttribute("x1", p1.x); grad.setAttribute("y1", p1.y);
+      grad.setAttribute("x2", p2.x); grad.setAttribute("y2", p2.y);
+
+      const s1 = document.createElementNS(ns, "stop");
+      s1.setAttribute("offset", "0%"); s1.setAttribute("stop-color", startColor);
+      const s2 = document.createElementNS(ns, "stop");
+      s2.setAttribute("offset", "100%"); s2.setAttribute("stop-color", endColor);
+      grad.appendChild(s1); grad.appendChild(s2);
+      defs.appendChild(grad);
+
+      const seg = document.createElementNS(ns, "line");
+      seg.setAttribute("x1", p1.x); seg.setAttribute("y1", p1.y);
+      seg.setAttribute("x2", p2.x); seg.setAttribute("y2", p2.y);
+      seg.setAttribute("stroke", `url(#${gradId})`);
+      seg.setAttribute("stroke-width", "3.5");
+      seg.setAttribute("stroke-linecap", "round");
+      seg.style.filter = `drop-shadow(0px 0px 6px ${endColor}99)`;
+      svg.appendChild(seg);
+
+      prevDir = dir;
+    }
+
+    // Puntos y etiquetas de valor
+    points.forEach((pt, i) => {
+      let ptColor = upColor;
+      if (i > 0) {
+        if (pt.val > points[i - 1].val) ptColor = upColor;
+        else if (pt.val < points[i - 1].val) ptColor = downColor;
+        else ptColor = "#f7f5f0";
+      }
+
+      const circle = document.createElementNS(ns, "circle");
+      circle.setAttribute("cx", pt.x); circle.setAttribute("cy", pt.y);
+      circle.setAttribute("r", "4.5");
+      circle.setAttribute("fill", "#121417");
+      circle.setAttribute("stroke", ptColor);
+      circle.setAttribute("stroke-width", "2.5");
+
+      const txt = document.createElementNS(ns, "text");
+      txt.setAttribute("x", pt.x); txt.setAttribute("y", pt.y + labelOffset);
+      txt.setAttribute("class", "chart-value-label");
+      txt.setAttribute("fill", ptColor);
+      txt.textContent = `${pt.val}${suffix}`;
+
+      svg.appendChild(circle);
+      svg.appendChild(txt);
+    });
+  };
+
+  const weightPoints = rawList.map((d, i) => ({ x: getX(i), y: getY(d.weight, wRange), val: d.weight }));
+  const repsPoints = rawList.map((d, i) => ({ x: getX(i), y: getY(d.reps, rRange), val: d.reps }));
+
+  drawSeries(weightPoints, PROG_COLORS.weightUp, PROG_COLORS.weightDown, "w", -10, "kg");
+  drawSeries(repsPoints, PROG_COLORS.repsUp, PROG_COLORS.repsDown, "r", 16, "r");
+
+  // Etiquetas de fechas en el eje X
+  rawList.forEach((d, i) => {
+    const txtDate = document.createElementNS(ns, "text");
+    txtDate.setAttribute("x", getX(i));
+    txtDate.setAttribute("y", height - 12);
+    txtDate.setAttribute("class", "chart-axis-text");
+    txtDate.setAttribute("text-anchor", "middle");
+    txtDate.textContent = d.date;
+    svg.appendChild(txtDate);
+  });
+
+  // Resumen inferior
+  if (rawList.length >= 2) {
+    const prev = rawList[rawList.length - 2];
+    const curr = rawList[rawList.length - 1];
+    const dw = Number((curr.weight - prev.weight).toFixed(2));
+    const dr = curr.reps - prev.reps;
+    const wTxt = dw > 0 ? `+${dw} kg` : dw < 0 ? `${dw} kg` : "igual";
+    const rTxt = dr > 0 ? `+${dr} reps` : dr < 0 ? `${dr} reps` : "igual";
+    $("progStatusText").textContent = `Último cambio → Peso: ${wTxt} · Repeticiones: ${rTxt}`;
+  } else {
+    $("progStatusText").textContent = "Registra al menos 2 fechas para visualizar la tendencia.";
+  }
+}
+
+function resetProgressiveModule() {
+  progDataByExercise.clear();
+  if ($("progExcelInput")) $("progExcelInput").value = "";
+  $("progSVG").innerHTML = "";
+  $("progControls").hidden = true;
+  $("progEmptyMsg").hidden = true;
+  notify("Módulo de Carga Progresiva limpiado.");
+}  
 </script>
 </body>
   </html>
