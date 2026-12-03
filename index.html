@@ -245,9 +245,7 @@ nav.iron-dock {
 }
 
     /* --- NUEVO: Estilos Específicos de Antropometría --- */
-    --neon: #39ff14;
-    --neon-glow: rgba(57, 255, 20, 0.4);
-
+  
     .step-badge {
       display: inline-block;
       background: rgba(217, 172, 82, 0.15);
@@ -1836,6 +1834,9 @@ function switchTab(tabId) {
   if (tabId === "progressive" && progSource === "db") {
     loadProgressiveFromDB();
   }
+  if (tabId === "anthro-form" && !$("anthroStepCard").hidden) {
+    renderAnthroStep();
+  }
 }
 
 /* ----------------------------------------------------
@@ -1896,31 +1897,37 @@ function renderAnthroStep() {
   $("anthroMeasureProcedure").textContent = metric.desc;
   $("anthroInputLabel").textContent = `Valor medido (${metric.unit}):`;
 
-  // Cargar SVG desde ./SVG/
+  // Mapeo directo a tus archivos exactos en ./SVG/
+  const svgFileMap = {
+    peso: "peso_corporal",
+    muneca: "muñeca"
+  };
+  const fileName = svgFileMap[metric.id] || metric.id;
+  const svgUrl = `./SVG/${encodeURIComponent(fileName)}.svg`;
+
   const svgBox = $("anthroMeasureSvg");
   svgBox.innerHTML = "";
-  svgBox.hidden = true;
-
-  const fallbacks = { peso: "peso_corporal", muneca: "muñeca" };
-  let triedFallback = false;
+  svgBox.hidden = false;
 
   const img = document.createElement("img");
-  img.src = `./SVG/${metric.id}.svg`;
   img.alt = `Guía visual de ${metric.name}`;
+
   img.onload = () => {
     if (img.isConnected) svgBox.hidden = false;
   };
+
   img.onerror = () => {
-    if (!triedFallback && fallbacks[metric.id]) {
-      triedFallback = true;
-      img.src = `./SVG/${encodeURIComponent(fallbacks[metric.id])}.svg`;
-      return;
-    }
     if (img.isConnected) {
-      svgBox.hidden = true;
-      svgBox.innerHTML = "";
+      svgBox.innerHTML = `<p class="muted" style="text-align:center; padding:8px; border:1px dashed var(--line); border-radius:10px;">
+        No se pudo cargar <strong>${svgUrl}</strong>.<br>
+        Verifica que el archivo exista en la carpeta <code>SVG/</code> y que empiece exactamente con <code>&lt;svg</code> (sin comillas).
+      </p>`;
+      svgBox.hidden = false;
     }
   };
+
+  // Asignar src DESPUÉS de onload y onerror
+  img.src = svgUrl;
   svgBox.appendChild(img);
 
   $("anthroInputValue").value = currentAnthroValues[metric.id] ?? "";
