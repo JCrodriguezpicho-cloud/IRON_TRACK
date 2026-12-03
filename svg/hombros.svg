@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 360" width="340" height="360">
+  <defs>
+    <linearGradient id="bg-card" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#141821" />
+      <stop offset="100%" stop-color="#0c0f15" />
+    </linearGradient>
+
+    <linearGradient id="body-shell" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#16202e" />
+      <stop offset="100%" stop-color="#0e141f" />
+    </linearGradient>
+
+    <linearGradient id="muscle-base" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#00e5ff" stop-opacity="0.06" />
+    </linearGradient>
+
+    <linearGradient id="muscle-target" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff6d00" stop-opacity="0.36" />
+      <stop offset="100%" stop-color="#ff6d00" stop-opacity="0.12" />
+    </linearGradient>
+
+    <filter id="glow-neon" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="2.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  
+  <rect x="4" y="4" width="332" height="352" rx="20" fill="url(#bg-card)" stroke="#252c3d" stroke-width="1.5" />
+
+  
+  <rect x="164" y="18" width="158" height="22" rx="11" fill="#1a202c" stroke="#2d3748" />
+  <text x="243" y="33" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="middle">Brazos relajados · Deltoides</text>
+
+  <line x1="18" y1="306" x2="322" y2="306" stroke="#1e2433" stroke-width="1" />
+
+  
+  <g stroke-linecap="round" stroke-linejoin="round">
+    
+    <circle cx="96" cy="74" r="16.5" fill="url(#body-shell)" stroke="#38bdf8" stroke-width="1.7" />
+    <path d="M90 91 L90 103 L102 103 L102 91 Z" fill="url(#body-shell)" stroke="#38bdf8" stroke-width="1.5" />
+
+    
+    <path d="M84 102 L65 112 L71 192 L69 274 L123 274 L121 192 L127 112 L108 102 Z" fill="url(#body-shell)" stroke="#38bdf8" stroke-width="1.7" />
+
+    
+    <path d="M72 118 Q84 117 95 124 L95 140 Q81 142 72 133 Z" fill="url(#muscle-base)" stroke="#00e5ff" stroke-width="1" stroke-opacity="0.65" />
+    <path d="M120 118 Q108 117 97 124 L97 140 Q111 142 120 133 Z" fill="url(#muscle-base)" stroke="#00e5ff" stroke-width="1" stroke-opacity="0.65" />
+    <rect x="86" y="145" width="9" height="14" rx="3" fill="url(#muscle-base)" stroke="#00e5ff" stroke-width="0.8" stroke-opacity="0.55" />
+    <rect x="97" y="145" width="9" height="14" rx="3" fill="url(#muscle-base)" stroke="#00e5ff" stroke-width="0.8" stroke-opacity="0.55" />
+    <rect x="86" y="162" width="9" height="14" rx="3" fill="url(#muscle-base)" stroke="#00e5ff" stroke-width="0.8" stroke-opacity="0.55" />
+    <rect x="97" y="162" width="9" height="14" rx="3" fill="url(#muscle-base)" stroke="#00e5ff" stroke-width="0.8" stroke-opacity="0.55" />
+
+    
+    <path d="M65 113 L54 166 L52 210 Q52 218 58 218 Q63 218 63 210 L66 168 L71 131 Z" fill="url(#body-shell)" stroke="#38bdf8" stroke-width="1.6" stroke-opacity="0.85" />
+    <path d="M65 114 Q53 120 55 135 Q64 134 70 126 Z" fill="url(#muscle-target)" stroke="#ff6d00" stroke-width="1.2" />
+
+    
+    <path d="M127 113 L138 166 L140 210 Q140 218 134 218 Q129 218 129 210 L126 168 L121 131 Z" fill="url(#body-shell)" stroke="#38bdf8" stroke-width="1.6" stroke-opacity="0.85" />
+    <path d="M127 114 Q139 120 137 135 Q128 134 122 126 Z" fill="url(#muscle-target)" stroke="#ff6d00" stroke-width="1.2" />
+  </g>
+
+  
+  <ellipse cx="96" cy="123" rx="44" ry="8.5" fill="none" stroke="#39ff14" stroke-width="2.6" filter="url(#glow-neon)" />
+
+  
+  <line x1="139" y1="122" x2="198" y2="114" stroke="#39ff14" stroke-width="1.3" stroke-dasharray="4 3" opacity="0.85" />
+
+  
+  <g>
+    <circle cx="246" cy="112" r="48" fill="#0f131c" stroke="#39ff14" stroke-width="2" />
+    <clipPath id="zoom-hombros-clip">
+      <circle cx="246" cy="112" r="45.5" />
+    </clipPath>
+
+    <g clip-path="url(#zoom-hombros-clip)">
+      
+      <path d="M222 72 L270 72 L266 154 L226 154 Z" fill="url(#body-shell)" stroke="#38bdf8" stroke-width="1.5" />
+
+      
+      <path d="M222 92 Q204 102 208 124 Q218 124 224 114 Z" fill="url(#muscle-target)" stroke="#ff6d00" stroke-width="1.3" />
+      <path d="M270 92 Q288 102 284 124 Q274 124 268 114 Z" fill="url(#muscle-target)" stroke="#ff6d00" stroke-width="1.3" />
+
+      
+      <ellipse cx="246" cy="111" rx="39.5" ry="11" fill="#39ff14" fill-opacity="0.12" stroke="#39ff14" stroke-width="3" filter="url(#glow-neon)" />
+
+      
+      <g stroke="#f8fafc" stroke-width="1.1" opacity="0.9">
+        <line x1="214" y1="115" x2="214" y2="118" />
+        <line x1="226" y1="119" x2="226" y2="122" />
+        <line x1="239" y1="121.5" x2="239" y2="124.5" />
+        <line x1="253" y1="121.5" x2="253" y2="124.5" />
+        <line x1="266" y1="119" x2="266" y2="122" />
+        <line x1="278" y1="115" x2="278" y2="118" />
+      </g>
+    </g>
+  </g>
+
+  <text x="246" y="176" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="700" fill="#39ff14" text-anchor="middle" letter-spacing="0.4">CONTORNO DE DELTOIDES</text>
+  <text x="246" y="190" font-family="system-ui, -apple-system, sans-serif" font-size="9" fill="#94a3b8" text-anchor="middle">Recorrido uniforme · Sin torcer</text>
+
+  
+  <text x="170" y="325" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#39ff14" text-anchor="middle">RODEA AMBOS HOMBROS POR EL BORDE DE DELTOIDES</text>
+  <text x="170" y="342" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" fill="#94a3b8" text-anchor="middle">Brazos relajados · Mismo recorrido alrededor del torso · Registra en cm</text>
+</svg>

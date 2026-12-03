@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 360" width="340" height="360">
+  <defs>
+    <linearGradient id="bg-card" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#141821" />
+      <stop offset="100%" stop-color="#0c0f15" />
+    </linearGradient>
+
+    <linearGradient id="body-shell" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#16202e" />
+      <stop offset="100%" stop-color="#0e141f" />
+    </linearGradient>
+
+    <linearGradient id="muscle-base" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#00e5ff" stop-opacity="0.06" />
+    </linearGradient>
+
+    <linearGradient id="muscle-target" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff6d00" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#ff6d00" stop-opacity="0.11" />
+    </linearGradient>
+
+    <filter id="glow-neon" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="2.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  
+  <rect x="4" y="4" width="332" height="352" rx="20" fill="url(#bg-card)" stroke="#252c3d" stroke-width="1.5" />
+
+  
+  <rect x="164" y="18" width="158" height="22" rx="11" fill="#1a202c" stroke="#2d3748" />
+  <text x="243" y="33" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="middle">Pies juntos · Horizontal</text>
+
+  <line x1="18" y1="306" x2="322" y2="306" stroke="#1e2433" stroke-width="1" />
+
+  
+  <g stroke-linecap="round" stroke-linejoin="round">
+    
+    <circle cx="96" cy="54" r="13.5" fill="url(#body-shell)" stroke="#38bdf8" stroke-width="1.7" />
+    <path d="M91 67.5 L91 76 L101 76 L101 67.5 Z" fill="url(#body-shell)" stroke="#38bdf8" stroke-width="1.5" />
+
+    
+    <path d="M86 76 L70 84 L74 146 L118 146 L122 84 L106 76 Z" fill="url(#body-shell)" stroke="#38bdf8" stroke-width="1.7" />
+
+    
+    <path d="M76 87 Q86 86 95 92 L95 105 Q84 107 76 99 Z" fill="url(#muscle-base)" stroke="#00e5ff" stroke-width="0.95" stroke-opacity="0.65" />
+    <path d="M116 87 Q106 86 97 92 L97 105 Q108 107 116 99 Z" fill="url(#muscle-base)" stroke="#00e5ff" stroke-width="0.95" stroke-opacity="0.65" />
+    <rect x="88" y="109" width="7" height="11" rx="2.5" fill="url(#muscle-base)" stroke="#00e5ff" stroke-width="0.8" stroke-opacity="0.55" />
+    <rect x="97" y="109" width="7" height="11" rx="2.5" fill="url(#muscle-base)" stroke="#00e5ff" stroke-width="0.8" stroke-opacity="0.55" />
+    <rect x="88" y="123" width="7" height="11" rx="2.5" fill="url(#muscle-base)" stroke="#00e5ff" stroke-width="0.8" stroke-opacity="0.55" />
+    <rect x="97" y="123" width="7" height="11" rx="2.5" fill="url(#muscle-base)" stroke="#00e5ff" stroke-width="0.8" stroke-opacity="0.55" />
+
+    
+    <path d="M73 137 Q67 148 73 158 L84 158 L84 137 Z" fill="url(#muscle-target)" stroke="#ff6d00" stroke-width="1.1" />
+    <path d="M119 137 Q125 148 119 158 L108 158 L108 137 Z" fill="url(#muscle-target)" stroke="#ff6d00" stroke-width="1.1" />
+
+    
+    <path d="M70 85 L61 128 L59 164 Q59 170 64 170 Q68 170 68 164 L71 130 L75 100 Z" fill="url(#body-shell)" stroke="#38bdf8" stroke-width="1.5" stroke-opacity="0.8" />
+    <path d="M122 85 L131 128 L133 164 Q133 170 128 170 Q124 170 124 164 L121 130 L117 100 Z" fill="url(#body-shell)" stroke="#38bdf8" stroke-width="1.5" stroke-opacity="0.8" />
+
+    
+    <path d="M74 146 L76 206 L76 268 L95 268 L95 206 L96 152 Z" fill="url(#body-shell)" stroke="#38bdf8" stroke-width="1.7" />
+    <path d="M78 164 Q85 166 88 202 L79 202 Z" fill="url(#muscle-base)" stroke="#00e5ff" stroke-width="0.9" stroke-opacity="0.6" />
+    <path d="M79 216 Q88 228 87 250 L79 250 Z" fill="url(#muscle-base)" stroke="#00e5ff" stroke-width="0.9" stroke-opacity="0.6" />
+
+    <path d="M96 152 L97 206 L97 268 L116 268 L116 206 L118 146 Z" fill="url(#body-shell)" stroke="#38bdf8" stroke-width="1.7" />
+    <path d="M104 164 Q111 166 114 202 L105 202 Z" fill="url(#muscle-base)" stroke="#00e5ff" stroke-width="0.9" stroke-opacity="0.6" />
+    <path d="M105 216 Q114 228 113 250 L105 250 Z" fill="url(#muscle-base)" stroke="#00e5ff" stroke-width="0.9" stroke-opacity="0.6" />
+
+    
+    <path d="M76 268 L95 268 L95 274 L72 274 Q72 269 76 268 Z" fill="url(#body-shell)" stroke="#39ff14" stroke-width="1.5" />
+    <path d="M97 268 L116 268 L120 274 L97 274 Z" fill="url(#body-shell)" stroke="#39ff14" stroke-width="1.5" />
+  </g>
+
+  
+  <ellipse cx="96" cy="148" rx="28.5" ry="4.5" fill="none" stroke="#39ff14" stroke-width="2.6" filter="url(#glow-neon)" />
+
+  
+  <line x1="62" y1="277" x2="130" y2="277" stroke="#39ff14" stroke-width="1.8" opacity="0.85" />
+
+  
+  <line x1="124" y1="148" x2="198" y2="116" stroke="#39ff14" stroke-width="1.3" stroke-dasharray="4 3" opacity="0.85" />
+
+  
+  <g>
+    <circle cx="246" cy="112" r="48" fill="#0f131c" stroke="#39ff14" stroke-width="2" />
+    <clipPath id="zoom-gluteos-clip">
+      <circle cx="246" cy="112" r="45.5" />
+    </clipPath>
+
+    <g clip-path="url(#zoom-gluteos-clip)">
+      
+      <path d="M234 66 L260 66 Q262 84 266 96 Q284 108 278 130 Q272 142 266 156 L234 156 Z" fill="url(#body-shell)" stroke="#38bdf8" stroke-width="1.6" />
+
+      
+      <path d="M258 96 Q280 108 274 128 Q262 132 254 122 Z" fill="url(#muscle-target)" stroke="#ff6d00" stroke-width="1.2" />
+
+      
+      <line x1="198" y1="112" x2="294" y2="112" stroke="#39ff14" stroke-width="1" stroke-dasharray="3 3" opacity="0.65" />
+
+      
+      <ellipse cx="255" cy="112" rx="30" ry="6.2" fill="#39ff14" fill-opacity="0.14" stroke="#39ff14" stroke-width="3" filter="url(#glow-neon)" />
+
+      
+      <g stroke="#f8fafc" stroke-width="1.1" opacity="0.9">
+        <line x1="231" y1="115" x2="231" y2="118" />
+        <line x1="240" y1="117" x2="240" y2="120" />
+        <line x1="250" y1="118.2" x2="250" y2="121.2" />
+        <line x1="260" y1="118.2" x2="260" y2="121.2" />
+        <line x1="270" y1="117" x2="270" y2="120" />
+        <line x1="279" y1="115" x2="279" y2="118" />
+      </g>
+    </g>
+  </g>
+
+  <text x="246" y="176" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="700" fill="#39ff14" text-anchor="middle" letter-spacing="0.4">ZONA MÁS PROMINENTE</text>
+  <text x="246" y="190" font-family="system-ui, -apple-system, sans-serif" font-size="9" fill="#94a3b8" text-anchor="middle">Horizontal de frente y perfil</text>
+
+  
+  <text x="170" y="325" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#39ff14" text-anchor="middle">RODEA LA PARTE MÁS PROMINENTE DE LOS GLÚTEOS</text>
+  <text x="170" y="342" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" fill="#94a3b8" text-anchor="middle">De pie · Pies juntos · Cinta horizontal frente y perfil · Registra en cm</text>
+</svg>
