@@ -1476,46 +1476,44 @@ function render() {
 }
 async function exportAndOpenWhatsApp(workbook, filename) {
   const wbout = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
-  const mimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-  const file = new File([wbout], filename, { type: mimeType });
+  const file = new File(
+    [wbout],
+    filename,
+    { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }
+  );
   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
-  // 1. Intentar compartir archivo nativamente (Android / iOS)
+  // Intenta abrir el menú nativo de compartir con el archivo adjunto
   if (typeof navigator.share === "function") {
-    const canShare = typeof navigator.canShare === "function"
-      ? navigator.canShare({ files: [file] })
-      : isMobile;
-
-    if (canShare || isMobile) {
-      try {
-        await navigator.share({
-          files: [file],
-          title: "IRON TRACK - Exportación Excel",
-          text: `Reporte exportado: ${filename}`
-        });
-        notify("Menú de compartir abierto. Selecciona WhatsApp.");
+    try {
+      await navigator.share({
+        files: [file],
+        title: filename
+      });
+      notify("Menú de compartir abierto. Selecciona WhatsApp.");
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        notify("Envío cancelado.");
         return;
-      } catch (err) {
-        if (err.name === "AbortError") {
-          notify("Envío cancelado.");
-          return;
-        }
-        // Si el navegador móvil no admite compartir archivos .xlsx, continúa abajo
       }
+      // Si el navegador no permite compartir archivos .xlsx, descarga en vez de abrir enlace de solo texto
+      XLSX.writeFile(workbook, filename);
+      notify(
+        isMobile
+          ? `Archivo "${filename}" descargado. En WhatsApp toca el clip (📎) > Documento y elígelo.`
+          : `Archivo "${filename}" descargado.`
+      );
+      return;
     }
   }
 
-  // 2. Respaldo: descarga el archivo
+  // Escritorio o navegadores sin Web Share API
   XLSX.writeFile(workbook, filename);
-
-  // 3. En móvil abre la app de WhatsApp (no WhatsApp Web); en PC abre WhatsApp Web
-  if (isMobile) {
-    window.location.href = `https://api.whatsapp.com/send?text=${encodeURIComponent("Adjunto reporte: " + filename)}`;
-    notify(`Archivo "${filename}" descargado. Adjúntalo en WhatsApp.`);
-  } else {
+  if (!isMobile) {
     window.open("https://web.whatsapp.com/", "_blank", "noopener,noreferrer");
-    notify(`Archivo "${filename}" descargado. Adjúntalo en WhatsApp Web.`);
   }
+  notify(`Archivo "${filename}" descargado. Adjúntalo en WhatsApp.`);
 }
 async function exportExcel() {
   if (!records.length) {
