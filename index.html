@@ -1899,8 +1899,7 @@ function renderAnthroStep() {
 
   // Mapeo directo a tus archivos exactos en ./svg/ (minúsculas)
   const svgFileMap = {
-    peso: "peso_corporal",
-    muneca: "muñeca"
+    peso: "peso_corporal"
   };
   const fileName = svgFileMap[metric.id] || metric.id;
   const svgUrl = `./svg/${encodeURIComponent(fileName)}.svg`;
