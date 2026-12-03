@@ -2016,7 +2016,7 @@ function showAnthroSummary() {
   });
 }
 
-function exportAnthroToExcel() {
+async function exportAnthroToExcel() {
   const activeWeek = $("anthroWeekSelect").value;
   const excelRows = ANTHRO_METRICS.map(m => ({
     "Antropometría": m.name,
