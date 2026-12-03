@@ -1963,10 +1963,23 @@ function renderAnthroStep() {
   $("anthroInputValue").focus();
 }
 
-function nextAnthroStep() {
+function storeCurrentAnthroInput() {
   const metric = ANTHRO_METRICS[currentAnthroStep];
-  const val = $("anthroInputValue").value.trim();
-  if (val !== "") currentAnthroValues[metric.id] = parseFloat(val);
+  const raw = $("anthroInputValue").value.trim();
+
+  if (raw === "") {
+    delete currentAnthroValues[metric.id];
+    return;
+  }
+
+  const num = parseFloat(raw);
+  if (!Number.isNaN(num)) {
+    currentAnthroValues[metric.id] = num;
+  }
+}
+
+function nextAnthroStep() {
+  storeCurrentAnthroInput();
 
   if (currentAnthroStep < ANTHRO_METRICS.length - 1) {
     currentAnthroStep++;
@@ -1977,6 +1990,8 @@ function nextAnthroStep() {
 }
 
 function prevAnthroStep() {
+  storeCurrentAnthroInput();
+
   if (currentAnthroStep > 0) {
     currentAnthroStep--;
     renderAnthroStep();
