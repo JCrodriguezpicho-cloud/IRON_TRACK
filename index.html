@@ -1478,32 +1478,44 @@ async function exportAndOpenWhatsApp(workbook, filename) {
   const wbout = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
   const mimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
   const file = new File([wbout], filename, { type: mimeType });
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
-  const canShareFiles =
-    typeof navigator.share === "function" &&
-    typeof navigator.canShare === "function" &&
-    navigator.canShare({ files: [file] });
+  // 1. Intentar compartir archivo nativamente (Android / iOS)
+  if (typeof navigator.share === "function") {
+    const canShare = typeof navigator.canShare === "function"
+      ? navigator.canShare({ files: [file] })
+      : isMobile;
 
-  if (canShareFiles) {
-    try {
-      await navigator.share({
-        files: [file],
-        title: "IRON TRACK - Exportación Excel",
-        text: `Reporte exportado: ${filename}`
-      });
-      notify("Menú de compartir abierto. Selecciona WhatsApp.");
-      return;
-    } catch (err) {
-      if (err.name === "AbortError") {
-        notify("Envío cancelado.");
+    if (canShare || isMobile) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: "IRON TRACK - Exportación Excel",
+          text: `Reporte exportado: ${filename}`
+        });
+        notify("Menú de compartir abierto. Selecciona WhatsApp.");
         return;
+      } catch (err) {
+        if (err.name === "AbortError") {
+          notify("Envío cancelado.");
+          return;
+        }
+        // Si el navegador móvil no admite compartir archivos .xlsx, continúa abajo
       }
     }
   }
 
+  // 2. Respaldo: descarga el archivo
   XLSX.writeFile(workbook, filename);
-  window.open("https://web.whatsapp.com/", "_blank", "noopener,noreferrer");
-  notify(`Archivo "${filename}" descargado. Adjúntalo en WhatsApp.`);
+
+  // 3. En móvil abre la app de WhatsApp (no WhatsApp Web); en PC abre WhatsApp Web
+  if (isMobile) {
+    window.location.href = `https://api.whatsapp.com/send?text=${encodeURIComponent("Adjunto reporte: " + filename)}`;
+    notify(`Archivo "${filename}" descargado. Adjúntalo en WhatsApp.`);
+  } else {
+    window.open("https://web.whatsapp.com/", "_blank", "noopener,noreferrer");
+    notify(`Archivo "${filename}" descargado. Adjúntalo en WhatsApp Web.`);
+  }
 }
 async function exportExcel() {
   await refresh();
