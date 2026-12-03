@@ -1897,13 +1897,13 @@ function renderAnthroStep() {
   $("anthroMeasureProcedure").textContent = metric.desc;
   $("anthroInputLabel").textContent = `Valor medido (${metric.unit}):`;
 
-  // Mapeo directo a tus archivos exactos en ./SVG/
+  // Mapeo directo a tus archivos exactos en ./svg/ (minúsculas)
   const svgFileMap = {
     peso: "peso_corporal",
     muneca: "muñeca"
   };
   const fileName = svgFileMap[metric.id] || metric.id;
-  const svgUrl = `./SVG/${encodeURIComponent(fileName)}.svg`;
+  const svgUrl = `./svg/${encodeURIComponent(fileName)}.svg`;
 
   const svgBox = $("anthroMeasureSvg");
   svgBox.innerHTML = "";
@@ -1920,13 +1920,12 @@ function renderAnthroStep() {
     if (img.isConnected) {
       svgBox.innerHTML = `<p class="muted" style="text-align:center; padding:8px; border:1px dashed var(--line); border-radius:10px;">
         No se pudo cargar <strong>${svgUrl}</strong>.<br>
-        Verifica que el archivo exista en la carpeta <code>SVG/</code> y que empiece exactamente con <code>&lt;svg</code> (sin comillas).
+        Verifica que el archivo exista en la carpeta <code>svg/</code> y que empiece exactamente con <code>&lt;svg</code> (sin comillas).
       </p>`;
       svgBox.hidden = false;
     }
   };
 
-  // Asignar src DESPUÉS de onload y onerror
   img.src = svgUrl;
   svgBox.appendChild(img);
 
