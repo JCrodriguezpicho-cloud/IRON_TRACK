@@ -1518,8 +1518,6 @@ async function exportAndOpenWhatsApp(workbook, filename) {
   }
 }
 async function exportExcel() {
-  await refresh();
-
   if (!records.length) {
     notify("No hay registros para exportar.");
     return;
@@ -1529,7 +1527,6 @@ async function exportExcel() {
     notify("No se cargó la biblioteca Excel. Conéctate a internet e inténtalo de nuevo.");
     return;
   }
-
 
 const rows = records.map(r => ({
   "Fecha": r.date,
