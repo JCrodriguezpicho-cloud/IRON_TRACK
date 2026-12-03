@@ -122,33 +122,127 @@ button:disabled { opacity:.45; cursor:not-allowed }
   font-size: 14px;
 }
 
-/* --- NUEVO: Navegación por Pestañas --- */
-    nav.app-tabs {
-      display: flex;
-      gap: 8px;
-      margin-top: 15px;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 10px;
-      overflow-x: auto;
-    }
-    .tab-btn {
-      flex: 1;
-      padding: 10px;
-      background: #2a2e35;
-      color: var(--muted);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-      white-space: nowrap;
-    }
-    .tab-btn.active {
-      background: var(--gold);
-      color: #17191d;
-      border-color: var(--gold);
-    }
+/* --- NUEVO: Espacio inferior para que el Dock no tape botones --- */
+main {
+  padding-bottom: calc(110px + env(safe-area-inset-bottom));
+}
+
+/* --- NUEVO: Dock Flotante estilo iOS / macOS --- */
+nav.iron-dock {
+  position: fixed;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 26px;
+  background: rgba(24, 27, 33, 0.74);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  max-width: calc(100vw - 24px);
+}
+
+.dock-divider {
+  width: 1px;
+  height: 26px;
+  background: rgba(255, 255, 255, 0.16);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+.dock-item {
+  position: relative;
+  width: auto;
+  margin-top: 0;
+  padding: 10px 12px;
+  border-radius: 18px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 0.25s ease,
+    color 0.25s ease,
+    padding 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.dock-item svg {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dock-label {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  transition: max-width 0.3s ease, opacity 0.2s ease, margin 0.25s ease;
+}
+
+/* Estado activo: píldora expandida + punto luminoso estilo macOS */
+.dock-item.active {
+  background: rgba(217, 172, 82, 0.18);
+  color: var(--gold);
+  border-color: rgba(217, 172, 82, 0.38);
+  padding: 10px 15px;
+}
+
+.dock-item.active .dock-label {
+  max-width: 120px;
+  opacity: 1;
+  margin-left: 8px;
+}
+
+.dock-item.active::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 8px var(--gold);
+}
+
+/* Efecto elástico al interactuar */
+.dock-item:active {
+  transform: scale(0.93);
+}
+
+@media (hover: hover) {
+  .dock-item:hover {
+    transform: translateY(-4px) scale(1.06);
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.07);
+  }
+  .dock-item.active:hover {
+    color: var(--gold);
+    background: rgba(217, 172, 82, 0.24);
+  }
+}
 
     /* --- NUEVO: Estilos Específicos de Antropometría --- */
     --neon: #39ff14;
@@ -435,12 +529,49 @@ button:disabled { opacity:.45; cursor:not-allowed }
 </header>
 
 <!-- NUEVO: Barra de Navegación por Pestañas -->
-  <nav class="app-tabs">
-    <button class="tab-btn active" onclick="switchTab('gym')">🏋️ Gym Log</button>
-    <button class="tab-btn" onclick="switchTab('anthro-form')">📏 Medir Antropometría</button>
-    <button class="tab-btn" onclick="switchTab('anthro-reports')">📊 Reportes & Gráficos</button>
-    <button class="tab-btn" onclick="switchTab('progressive')">📈 Carga Progresiva</button>
-  </nav>  
+<!-- DOCK FLOTANTE ESTILO iOS / macOS -->
+<nav class="iron-dock" aria-label="Navegación principal">
+  <!-- Módulo Principal: Gym Log -->
+  <button class="dock-item active" data-tab="gym" onclick="switchTab('gym')" title="Gym Log">
+    <svg viewBox="0 0 24 24">
+      <path d="M6.5 6.5h11M6.5 17.5h11"/>
+      <path d="M4 9v6M20 9v6M7 7v10M17 7v10M7 12h10"/>
+    </svg>
+    <span class="dock-label">Gym Log</span>
+  </button>
+
+  <!-- Separador vertical estilo macOS -->
+  <div class="dock-divider" aria-hidden="true"></div>
+
+  <!-- Módulo Secundario 1: Antropometría -->
+  <button class="dock-item" data-tab="anthro-form" onclick="switchTab('anthro-form')" title="Medir Antropometría">
+    <svg viewBox="0 0 24 24">
+      <path d="M21 7 7 21a2.12 2.12 0 0 1-3-3L18 4a2.12 2.12 0 0 1 3 3Z"/>
+      <path d="m14.5 7.5 2 2M11.5 10.5 13 12M8.5 13.5l2 2"/>
+    </svg>
+    <span class="dock-label">Antropometría</span>
+  </button>
+
+  <!-- Módulo Secundario 2: Reportes -->
+  <button class="dock-item" data-tab="anthro-reports" onclick="switchTab('anthro-reports')" title="Reportes & Gráficos">
+    <svg viewBox="0 0 24 24">
+      <path d="M3 3v18h18"/>
+      <rect x="7" y="12" width="3" height="6" rx="1"/>
+      <rect x="12" y="8" width="3" height="10" rx="1"/>
+      <rect x="17" y="5" width="3" height="13" rx="1"/>
+    </svg>
+    <span class="dock-label">Reportes</span>
+  </button>
+
+  <!-- Módulo Secundario 3: Carga Progresiva -->
+  <button class="dock-item" data-tab="progressive" onclick="switchTab('progressive')" title="Carga Progresiva">
+    <svg viewBox="0 0 24 24">
+      <path d="M3 17l6-6 4 4 7-8"/>
+      <path d="M16 7h4v4"/>
+    </svg>
+    <span class="dock-label">Progresiva</span>
+  </button>
+</nav> 
 <div id="tab-gym">
 <section id="welcome" class="panel">
   <h2>Tu entrenamiento</h2>
@@ -1681,14 +1812,11 @@ function switchTab(tabId) {
   $("tab-anthro-reports").hidden = tabId !== "anthro-reports";
   $("tab-progressive").hidden = tabId !== "progressive";
 
-  document.querySelectorAll(".tab-btn").forEach((btn, idx) => {
-    btn.classList.toggle("active",
-      (tabId === "gym" && idx === 0) ||
-      (tabId === "anthro-form" && idx === 1) ||
-      (tabId === "anthro-reports" && idx === 2) ||
-      (tabId === "progressive" && idx === 3)
-    );
+  document.querySelectorAll(".dock-item").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.tab === tabId);
   });
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
 
   if (tabId === "progressive" && progSource === "db") {
     loadProgressiveFromDB();
