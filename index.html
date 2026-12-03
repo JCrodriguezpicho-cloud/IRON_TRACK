@@ -1905,7 +1905,7 @@ function renderAnthroStep() {
   let triedFallback = false;
 
   const img = document.createElement("img");
-  img.src = `./svg/${metric.id}.svg`;
+  img.src = `./SVG/${metric.id}.SVG`;
   img.alt = `Guía visual de ${metric.name}`;
   img.onload = () => {
     if (img.isConnected) svgBox.hidden = false;
