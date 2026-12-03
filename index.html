@@ -481,6 +481,20 @@ nav.iron-dock {
   border-radius: 4px;
   display: inline-block;
 }
+
+  /* --- NUEVO: Ilustración SVG de Antropometría --- */
+.anthro-svg-box {
+  display: flex;
+  justify-content: center;
+  margin: 12px 0;
+}
+.anthro-svg-box img {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  border-radius: 16px;
+  display: block;
+}
   
 </style>
 
@@ -697,6 +711,7 @@ nav.iron-dock {
       <div id="anthroStepCard" class="panel" style="background: #1b1e23; margin-top: 15px;">
         <span id="anthroStepBadge" class="step-badge">Paso 1 de 15</span>
         <h3 id="anthroMeasureTitle" style="margin: 5px 0; color: var(--gold);">Peso</h3>
+        <div id="anthroMeasureSvg" class="anthro-svg-box" hidden></div>
         <div id="anthroMeasureProcedure" class="instruction-box">
           Coloca la balanza sobre un suelo duro y nivelado. Pésate descalzo...
         </div>
@@ -1880,7 +1895,34 @@ function renderAnthroStep() {
   $("anthroMeasureTitle").textContent = metric.name;
   $("anthroMeasureProcedure").textContent = metric.desc;
   $("anthroInputLabel").textContent = `Valor medido (${metric.unit}):`;
-  
+
+  // Cargar SVG desde ./svg/ (funciona tanto con peso.svg/muneca.svg como con peso_corporal.svg/muñeca.svg)
+  const svgBox = $("anthroMeasureSvg");
+  svgBox.innerHTML = "";
+  svgBox.hidden = true;
+
+  const fallbacks = { peso: "peso_corporal", muneca: "muñeca" };
+  let triedFallback = false;
+
+  const img = document.createElement("img");
+  img.src = `./svg/${metric.id}.svg`;
+  img.alt = `Guía visual de ${metric.name}`;
+  img.onload = () => {
+    if (img.isConnected) svgBox.hidden = false;
+  };
+  img.onerror = () => {
+    if (!triedFallback && fallbacks[metric.id]) {
+      triedFallback = true;
+      img.src = `./svg/${encodeURIComponent(fallbacks[metric.id])}.svg`;
+      return;
+    }
+    if (img.isConnected) {
+      svgBox.hidden = true;
+      svgBox.innerHTML = "";
+    }
+  };
+  svgBox.appendChild(img);
+
   $("anthroInputValue").value = currentAnthroValues[metric.id] ?? "";
   $("anthroPrevBtn").disabled = currentAnthroStep === 0;
   $("anthroNextBtn").textContent = (currentAnthroStep === ANTHRO_METRICS.length - 1) ? "Finalizar Medición" : "Siguiente →";
