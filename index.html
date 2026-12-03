@@ -1896,7 +1896,7 @@ function renderAnthroStep() {
   $("anthroMeasureProcedure").textContent = metric.desc;
   $("anthroInputLabel").textContent = `Valor medido (${metric.unit}):`;
 
-  // Cargar SVG desde ./svg/ (funciona tanto con peso.svg/muneca.svg como con peso_corporal.svg/muñeca.svg)
+  // Cargar SVG desde ./SVG/
   const svgBox = $("anthroMeasureSvg");
   svgBox.innerHTML = "";
   svgBox.hidden = true;
@@ -1905,7 +1905,7 @@ function renderAnthroStep() {
   let triedFallback = false;
 
   const img = document.createElement("img");
-  img.src = `./SVG/${metric.id}.SVG`;
+  img.src = `./SVG/${metric.id}.svg`;
   img.alt = `Guía visual de ${metric.name}`;
   img.onload = () => {
     if (img.isConnected) svgBox.hidden = false;
@@ -1913,7 +1913,7 @@ function renderAnthroStep() {
   img.onerror = () => {
     if (!triedFallback && fallbacks[metric.id]) {
       triedFallback = true;
-      img.src = `./svg/${encodeURIComponent(fallbacks[metric.id])}.svg`;
+      img.src = `./SVG/${encodeURIComponent(fallbacks[metric.id])}.svg`;
       return;
     }
     if (img.isConnected) {
