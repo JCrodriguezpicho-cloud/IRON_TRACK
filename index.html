@@ -1474,7 +1474,37 @@ function render() {
     $("records").append(item);
   });
 }
+async function exportAndOpenWhatsApp(workbook, filename) {
+  const wbout = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
+  const mimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  const file = new File([wbout], filename, { type: mimeType });
 
+  const canShareFiles =
+    typeof navigator.share === "function" &&
+    typeof navigator.canShare === "function" &&
+    navigator.canShare({ files: [file] });
+
+  if (canShareFiles) {
+    try {
+      await navigator.share({
+        files: [file],
+        title: "IRON TRACK - Exportación Excel",
+        text: `Reporte exportado: ${filename}`
+      });
+      notify("Menú de compartir abierto. Selecciona WhatsApp.");
+      return;
+    } catch (err) {
+      if (err.name === "AbortError") {
+        notify("Envío cancelado.");
+        return;
+      }
+    }
+  }
+
+  XLSX.writeFile(workbook, filename);
+  window.open("https://web.whatsapp.com/", "_blank", "noopener,noreferrer");
+  notify(`Archivo "${filename}" descargado. Adjúntalo en WhatsApp.`);
+}
 async function exportExcel() {
   await refresh();
 
@@ -1532,8 +1562,7 @@ sheet["!cols"] = [
     "Sesiones"
   );
 
-  XLSX.writeFile(workbook,`IRON_TRACK_${today()}.xlsx`);
-  notify("Archivo Excel generado con todo el historial.");
+await exportAndOpenWhatsApp(workbook, `IRON_TRACK_${today()}.xlsx`);
 }
 
 
@@ -1983,8 +2012,7 @@ function exportAnthroToExcel() {
   const sheet = XLSX.utils.json_to_sheet(excelRows);
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, sheet, "Antropometría");
-  XLSX.writeFile(workbook, "seguimiento_antropometrico.xlsx");
-  notify("Archivo Excel exportado con éxito.");
+await exportAndOpenWhatsApp(workbook, "seguimiento_antropometrico.xlsx");
 }
 
 function handleAnthroExcelImport(event) {
