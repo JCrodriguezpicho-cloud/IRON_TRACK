@@ -1476,37 +1476,57 @@ function render() {
 }
 async function exportAndOpenWhatsApp(workbook, filename) {
   const wbout = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
-  const file = new File(
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  const excelFile = new File(
     [wbout],
     filename,
     { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }
   );
-  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  const fallbackBinaryFile = new File(
+    [wbout],
+    filename,
+    { type: "application/octet-stream" }
+  );
 
   if (typeof navigator.share === "function") {
-    try {
-      await navigator.share({
-        files: [file],
-        title: filename
-      });
-      notify("Menú de compartir abierto. Selecciona WhatsApp.");
-      return;
-    } catch (err) {
-      if (err && err.name === "AbortError") {
-        notify("Envío cancelado.");
+    const candidates = [excelFile, fallbackBinaryFile];
+
+    for (const candidateFile of candidates) {
+      try {
+        if (
+          typeof navigator.canShare === "function" &&
+          !navigator.canShare({ files: [candidateFile] })
+        ) {
+          continue;
+        }
+
+        await navigator.share({
+          files: [candidateFile],
+          title: filename
+        });
+        notify("Menú de compartir abierto. Selecciona WhatsApp.");
         return;
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          notify("Envío cancelado.");
+          return;
+        }
       }
     }
   }
 
+  // Si el navegador no soporta compartir archivos desde la web: descarga el archivo
   XLSX.writeFile(workbook, filename);
 
-  if (isMobile) {
-    window.location.href = "https://api.whatsapp.com/send";
-    notify(`Archivo "${filename}" descargado. Adjúntalo en WhatsApp.`);
-  } else {
+  if (!isMobile) {
     window.open("https://web.whatsapp.com/", "_blank", "noopener,noreferrer");
     notify(`Archivo "${filename}" descargado. Adjúntalo en WhatsApp Web.`);
+  } else {
+    notify(
+      `Archivo "${filename}" descargado. Ábrelo desde Descargas o adjúntalo en WhatsApp.`
+    );
   }
 }
 async function exportExcel() {
