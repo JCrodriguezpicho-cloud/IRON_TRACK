@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <radialGradient id="bgCarb" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#17303d" />
+      <stop offset="100%" stop-color="#14171c" />
+    </radialGradient>
+    <linearGradient id="bowlGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </linearGradient>
+    <linearGradient id="riceGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#cbd5e1" />
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="108" height="108" rx="24" fill="url(#bgCarb)" stroke="#38bdf8" stroke-width="3" />
+  
+  <path d="M46 34 C43 28 49 24 46 18 M60 31 C57 25 63 21 60 15 M74 34 C71 28 77 24 74 18" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round" />
+  
+  <path d="M28 58 C30 38 90 38 92 58 Z" fill="url(#riceGrad)" />
+  <circle cx="48" cy="48" r="2" fill="#94a3b8" />
+  <circle cx="62" cy="45" r="2" fill="#94a3b8" />
+  <circle cx="72" cy="50" r="2" fill="#94a3b8" />
+  
+  <path d="M24 58 L96 58 C94 82 78 94 60 94 C42 94 26 82 24 58 Z" fill="url(#bowlGrad)" stroke="#bae6fd" stroke-width="2" />
+  <rect x="44" y="94" width="32" height="6" rx="3" fill="#0284c7" />
+</svg>
