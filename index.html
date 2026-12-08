@@ -127,92 +127,73 @@ main {
   padding-bottom: calc(110px + env(safe-area-inset-bottom));
 }
 
-/* --- NUEVO: Dock Flotante estilo iOS / macOS --- */
+/* --- Dock Flotante (Optimizado para 5 pestañas) --- */
 nav.iron-dock {
-  position: fixed;
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 900;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 10px;
-  border-radius: 26px;
-  background: rgba(24, 27, 33, 0.74);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow:
-    0 14px 36px rgba(0, 0, 0, 0.58),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  max-width: calc(100vw - 24px);
+  position: fixed; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%;
+  transform: translateX(-50%); z-index: 900; display: flex; align-items: center;
+  gap: 4px; padding: 7px 8px; border-radius: 26px;
+  background: rgba(24, 27, 33, 0.85); backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px); border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  max-width: calc(100vw - 16px);
 }
-
-.dock-divider {
-  width: 1px;
-  height: 26px;
-  background: rgba(255, 255, 255, 0.16);
-  margin: 0 4px;
-  flex-shrink: 0;
-}
-
+.dock-divider { width: 1px; height: 24px; background: rgba(255, 255, 255, 0.16); margin: 0 2px; flex-shrink: 0; }
 .dock-item {
-  position: relative;
-  width: auto;
-  margin-top: 0;
-  padding: 10px 12px;
-  border-radius: 18px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--muted);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition:
-    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
-    background 0.25s ease,
-    color 0.25s ease,
-    padding 0.25s ease,
-    border-color 0.25s ease;
+  position: relative; width: auto; margin-top: 0; padding: 9px 10px; border-radius: 18px;
+  border: 1px solid transparent; background: transparent; color: var(--muted);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease, color 0.25s ease, padding 0.25s ease, border-color 0.25s ease;
 }
+.dock-item svg { width: 20px; height: 20px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dock-label { max-width: 0; overflow: hidden; opacity: 0; white-space: nowrap; font-size: 12px; font-weight: 700; transition: max-width 0.3s ease, opacity 0.2s ease, margin 0.25s ease; }
+.dock-item.active { background: rgba(217, 172, 82, 0.18); color: var(--gold); border-color: rgba(217, 172, 82, 0.38); padding: 9px 12px; }
+.dock-item.active .dock-label { max-width: 105px; opacity: 1; margin-left: 6px; }
 
-.dock-item svg {
-  width: 21px;
-  height: 21px;
-  flex-shrink: 0;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.dock-label {
-  max-width: 0;
-  overflow: hidden;
-  opacity: 0;
-  white-space: nowrap;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
-  transition: max-width 0.3s ease, opacity 0.2s ease, margin 0.25s ease;
-}
-
-/* Estado activo: píldora expandida + punto luminoso estilo macOS */
-.dock-item.active {
-  background: rgba(217, 172, 82, 0.18);
-  color: var(--gold);
-  border-color: rgba(217, 172, 82, 0.38);
-  padding: 10px 15px;
-}
-
-.dock-item.active .dock-label {
-  max-width: 120px;
-  opacity: 1;
-  margin-left: 8px;
-}
+/* --- Módulo Nutrición & Modo Gamer HUD --- */
+.gamer-slider-card { background: #181b20; border: 1px solid #30353d; border-radius: 12px; padding: 11px 12px; margin-top: 10px; }
+.gamer-slider-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.gamer-slider-head label { margin: 0; font-size: 13px; color: var(--muted); }
+.gamer-slider-val { font-size: 14px; font-weight: 800; color: var(--gold); }
+.gamer-slider-row { display: flex; align-items: center; gap: 8px; }
+.gamer-step-btn { width: 34px; height: 34px; margin-top: 0; padding: 0; border-radius: 8px; background: #292d35; color: var(--gold); border: 1px solid #444954; font-size: 18px; line-height: 1; flex-shrink: 0; }
+.gamer-step-btn:active { transform: scale(0.92); background: rgba(217, 172, 82, 0.2); }
+input[type="range"].gamer-range { -webkit-appearance: none; appearance: none; padding: 0; height: 8px; border-radius: 999px; background: #2c313a; border: none; }
+input[type="range"].gamer-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--gold); border: 2px solid #17191d; box-shadow: 0 0 10px rgba(217, 172, 82, 0.55); cursor: pointer; }
+.calib-preview-box { background: #14171c; border: 1px solid #353b45; border-radius: 12px; padding: 12px; margin-top: 14px; }
+.calib-preview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.calib-mini-stat { background: #1b1f26; border: 1px solid #2d323b; border-radius: 9px; padding: 8px 6px; text-align: center; }
+.calib-mini-stat span { display: block; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+.calib-mini-stat strong { display: block; margin-top: 3px; font-size: 13px; color: var(--gold); }
+.gamer-card { border: 1px solid var(--line); border-radius: 14px; padding: 13px; margin: 12px 0; background: linear-gradient(160deg, #1d2026, #16181d); transition: border-color 0.25s ease, box-shadow 0.25s ease; }
+.gamer-card.completed-all { border-color: var(--neon); box-shadow: 0 0 16px rgba(57, 255, 20, 0.22); }
+.gamer-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.gamer-card-title { font-size: 14px; font-weight: 800; color: var(--text); }
+.gamer-card-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.gamer-pct-badge { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(217, 172, 82, 0.15); color: var(--gold); white-space: nowrap; }
+.gamer-card.completed-all .gamer-pct-badge { background: rgba(57, 255, 20, 0.18); color: var(--neon); }
+.gamer-bar-bg { height: 7px; background: #282c34; border-radius: 999px; overflow: hidden; margin: 8px 0 11px; }
+.gamer-bar-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--neon)); transition: width 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.gamer-slots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 8px; }
+.gamer-slot-btn { margin-top: 0; padding: 8px 6px; border-radius: 12px; background: #21252e; color: var(--muted); border: 1px solid #383d47; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; transition: transform 0.2s ease, background 0.25s ease, border-color 0.25s ease; }
+.gamer-slot-btn:active { transform: scale(0.92); }
+.gamer-slot-img { width: 38px; height: 38px; border-radius: 9px; object-fit: contain; opacity: 0.42; filter: grayscale(0.75); transition: all 0.25s ease; }
+.gamer-slot-amount { font-size: 12px; font-weight: 800; color: var(--text); }
+.gamer-slot-tag { font-size: 10px; font-weight: 700; color: var(--muted); }
+.gamer-slot-btn.done { background: radial-gradient(circle at top, rgba(57, 255, 20, 0.2), rgba(22, 26, 32, 0.96)); border-color: var(--neon); box-shadow: 0 0 12px rgba(57, 255, 20, 0.22); }
+.gamer-slot-btn.done .gamer-slot-img { opacity: 1; filter: grayscale(0) drop-shadow(0 0 6px rgba(57, 255, 20, 0.55)); transform: scale(1.07); }
+.gamer-slot-btn.done .gamer-slot-amount, .gamer-slot-btn.done .gamer-slot-tag { color: var(--neon); }
+.gamer-slot-btn.pulse { animation: gamerPulse 0.42s ease; }
+@keyframes gamerPulse { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+#gamerHudModal { position: fixed; inset: 0; z-index: 9500; background: rgba(10, 12, 16, 0.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.gamer-modal-card { width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; background: linear-gradient(165deg, #232730, #15181e); border: 2px solid var(--gold); border-radius: 20px; padding: 18px; box-shadow: 0 0 32px rgba(217, 172, 82, 0.28), 0 20px 50px rgba(0, 0, 0, 0.75); }
+.hud-slot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 14px 0; }
+.hud-item-tile { background: #1b1f27; border: 1px solid #3a404c; border-radius: 13px; padding: 10px 6px; text-align: center; cursor: pointer; margin-top: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.hud-item-tile img { width: 42px; height: 42px; opacity: 0.55; filter: grayscale(0.5); transition: all 0.25s ease; }
+.hud-item-tile.done { border-color: var(--neon); background: rgba(57, 255, 20, 0.14); }
+.hud-item-tile.done img { opacity: 1; filter: grayscale(0) drop-shadow(0 0 6px rgba(57, 255, 20, 0.6)); }
+.hud-item-tile strong { font-size: 12px; color: var(--text); }
+.hud-item-tile.done strong { color: var(--neon); }
+.hud-item-tile span { font-size: 10px; color: var(--muted); }
 
 .dock-item.active::after {
   content: "";
@@ -527,7 +508,22 @@ nav.iron-dock {
   </div>
 
 </div>
-
+<div id="gamerHudModal" hidden>
+  <div class="gamer-modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <span class="step-badge" style="margin:0; border:1px solid var(--gold);">⚡ ALERTA DE RANURA · MODO GAMER</span>
+      <button type="button" class="secondary" style="width:auto; margin:0; padding:6px 10px; font-size:12px;" onclick="closeGamerHudModal()">✕</button>
+    </div>
+    <h2 id="hudModalTitle" style="margin:10px 0 4px; color:var(--gold);">Ranura de Ingesta Activa</h2>
+    <p id="hudModalSubtitle" style="margin:0;">Toca los ítems que ya completaste en este bloque horario:</p>
+    <div id="hudModalTiles" class="hud-slot-grid"></div>
+    <div class="actions" style="margin-top:10px;">
+      <button type="button" onclick="completeAllInHudModal()">⚡ Completar toda la ranura</button>
+      <button type="button" class="secondary" onclick="snoozeFromHudModal(30)">⏰ Recuérdame más tarde (+30m)</button>
+    </div>
+  </div>
+</div>
+  
 <!-- APLICACIÓN PRINCIPAL -->
 <main>
 
@@ -582,6 +578,11 @@ nav.iron-dock {
       <path d="M16 7h4v4"/>
     </svg>
     <span class="dock-label">Progresiva</span>
+  </button>
+  <div class="dock-divider" aria-hidden="true"></div>
+  <button class="dock-item" data-tab="nutrition" onclick="switchTab('nutrition')" title="Calibración Fisiológica y Nutrición">
+    <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+    <span class="dock-label">Nutrición</span>
   </button>
 </nav> 
 <div id="tab-gym">
@@ -810,6 +811,204 @@ nav.iron-dock {
     <p id="progEmptyMsg" class="muted" hidden>No hay datos disponibles en la fuente seleccionada.</p>
   </section>
 </div> 
+<div id="tab-nutrition" hidden>
+  <!-- 1. CALIBRACIÓN FISIOLÓGICA -->
+  <section class="panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <span class="step-badge" style="margin:0;">CALIBRACIÓN FISIOLÓGICA</span>
+      <button id="nutMuteBtn" type="button" class="secondary" style="width:auto; margin:0; padding:6px 10px; font-size:12px;" onclick="toggleGamerSound()">🔊 SFX ON</button>
+    </div>
+    <h2>Parámetros Fisiológicos y Horarios</h2>
+    <p>Configura tu punto de partida sin teclear números. Mantiene vigencia indeterminada hasta que decidas actualizarlo.</p>
+
+    <div class="row">
+      <div>
+        <label for="nutSex">Sexo / Contexto clínico</label>
+        <select id="nutSex" onchange="updateCalibrationPreview()">
+          <option value="male">Masculino</option>
+          <option value="female">Femenino</option>
+          <option value="pregnancy_lactation">Embarazo / Lactancia</option>
+          <option value="clinical">Condición clínica / médica</option>
+        </select>
+      </div>
+      <div>
+        <label for="nutGoal">Estrategia / Objetivo</label>
+        <select id="nutGoal" onchange="updateCalibrationPreview()">
+          <option value="maintenance">Mantenimiento</option>
+          <option value="recomp">Recomposición corporal</option>
+          <option value="deficit">Déficit calórico (~15%)</option>
+          <option value="surplus">Hipertrofia (~8%)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="nutActivity">Actividad diaria (NAF + pasos)</label>
+        <select id="nutActivity" onchange="updateCalibrationPreview()">
+          <option value="1.2">Sedentaria / Oficina (1.20)</option>
+          <option value="1.375">Ligera / 5k–7k pasos (1.375)</option>
+          <option value="1.55" selected>Moderada / De pie + entreno (1.55)</option>
+          <option value="1.725">Alta / Exigente + entreno (1.725)</option>
+          <option value="1.9">Muy alta / Doble sesión (1.90)</option>
+        </select>
+      </div>
+      <div>
+        <label for="nutParts">Ranuras de Ingesta Diaria</label>
+        <select id="nutParts" onchange="updateCalibrationPreview()">
+          <option value="3">3 ranuras (33% → 67% → 100%)</option>
+          <option value="4" selected>4 ranuras (25% → 50% → 75% → 100%)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="nutFormula">Ecuación REE / BMR</label>
+        <select id="nutFormula" onchange="updateCalibrationPreview()">
+          <option value="auto" selected>Automática (Mifflin / MLG / Schofield)</option>
+          <option value="mifflin">Mifflin-St Jeor (Estándar)</option>
+          <option value="harris">Harris-Benedict Revisada</option>
+          <option value="cunningham">Cunningham (Requiere MLG)</option>
+          <option value="katch">Katch-McArdle (Requiere MLG)</option>
+        </select>
+      </div>
+      <div>
+        <label for="nutClimate">Clima / Sudoración</label>
+        <select id="nutClimate" onchange="updateCalibrationPreview()">
+          <option value="temperate" selected>Templado / Normal</option>
+          <option value="hot">Caluroso / Alta sudoración</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="gamer-slider-card">
+      <div class="gamer-slider-head"><label for="nutAgeRange">Edad</label><span id="nutAgeVal" class="gamer-slider-val">28 años</span></div>
+      <div class="gamer-slider-row">
+        <button type="button" class="gamer-step-btn" onclick="stepNutSlider('nutAgeRange', -1, 'nutAgeVal', ' años')">−</button>
+        <input id="nutAgeRange" class="gamer-range" type="range" min="10" max="95" step="1" value="28" oninput="syncNutSlider(this, 'nutAgeVal', ' años')">
+        <button type="button" class="gamer-step-btn" onclick="stepNutSlider('nutAgeRange', 1, 'nutAgeVal', ' años')">+</button>
+      </div>
+    </div>
+
+    <div class="gamer-slider-card">
+      <div class="gamer-slider-head"><label for="nutWeightRange">Peso Corporal</label><span id="nutWeightVal" class="gamer-slider-val">75.0 kg</span></div>
+      <div class="gamer-slider-row">
+        <button type="button" class="gamer-step-btn" onclick="stepNutSlider('nutWeightRange', -0.5, 'nutWeightVal', ' kg')">−</button>
+        <input id="nutWeightRange" class="gamer-range" type="range" min="35" max="200" step="0.5" value="75" oninput="syncNutSlider(this, 'nutWeightVal', ' kg')">
+        <button type="button" class="gamer-step-btn" onclick="stepNutSlider('nutWeightRange', 0.5, 'nutWeightVal', ' kg')">+</button>
+      </div>
+    </div>
+
+    <div class="gamer-slider-card">
+      <div class="gamer-slider-head"><label for="nutHeightRange">Estatura</label><span id="nutHeightVal" class="gamer-slider-val">175 cm</span></div>
+      <div class="gamer-slider-row">
+        <button type="button" class="gamer-step-btn" onclick="stepNutSlider('nutHeightRange', -1, 'nutHeightVal', ' cm')">−</button>
+        <input id="nutHeightRange" class="gamer-range" type="range" min="120" max="220" step="1" value="175" oninput="syncNutSlider(this, 'nutHeightVal', ' cm')">
+        <button type="button" class="gamer-step-btn" onclick="stepNutSlider('nutHeightRange', 1, 'nutHeightVal', ' cm')">+</button>
+      </div>
+    </div>
+
+    <div class="gamer-slider-card">
+      <div class="gamer-slider-head"><label for="nutLbmRange">Masa Libre de Grasa MLG (0 = Opcional)</label><span id="nutLbmVal" class="gamer-slider-val">No definida</span></div>
+      <div class="gamer-slider-row">
+        <button type="button" class="gamer-step-btn" onclick="stepNutSlider('nutLbmRange', -0.5, 'nutLbmVal', ' kg', true)">−</button>
+        <input id="nutLbmRange" class="gamer-range" type="range" min="0" max="130" step="0.5" value="0" oninput="syncNutSlider(this, 'nutLbmVal', ' kg', true)">
+        <button type="button" class="gamer-step-btn" onclick="stepNutSlider('nutLbmRange', 0.5, 'nutLbmVal', ' kg', true)">+</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="gamer-slider-card">
+        <div class="gamer-slider-head"><label for="nutWakeRange">Inicio Activo</label><span id="nutWakeVal" class="gamer-slider-val">07:00</span></div>
+        <div class="gamer-slider-row">
+          <button type="button" class="gamer-step-btn" onclick="stepNutHour('nutWakeRange', -1, 'nutWakeVal')">−</button>
+          <input id="nutWakeRange" class="gamer-range" type="range" min="5" max="11" step="1" value="7" oninput="syncNutHour(this, 'nutWakeVal')">
+          <button type="button" class="gamer-step-btn" onclick="stepNutHour('nutWakeRange', 1, 'nutWakeVal')">+</button>
+        </div>
+      </div>
+      <div class="gamer-slider-card">
+        <div class="gamer-slider-head"><label for="nutSleepRange">Silencio Nocturno</label><span id="nutSleepVal" class="gamer-slider-val">22:00</span></div>
+        <div class="gamer-slider-row">
+          <button type="button" class="gamer-step-btn" onclick="stepNutHour('nutSleepRange', -1, 'nutSleepVal')">−</button>
+          <input id="nutSleepRange" class="gamer-range" type="range" min="19" max="23" step="1" value="22" oninput="syncNutHour(this, 'nutSleepVal')">
+          <button type="button" class="gamer-step-btn" onclick="stepNutHour('nutSleepRange', 1, 'nutSleepVal')">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="calibPreviewBox" class="calib-preview-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="status">ESTIMACIÓN TÉCNICA PREVIA</span>
+        <span id="calibPreviewFormula" class="muted" style="font-size:11px;">Mifflin-St Jeor</span>
+      </div>
+      <div id="calibPreviewGrid" class="calib-preview-grid"></div>
+    </div>
+
+    <button id="nutSaveProfileBtn" onclick="saveNutritionProfile()">💾 Guardar Calibración Fisiológica</button>
+    <div id="nutGuidanceBox" class="instruction-box" hidden></div>
+  </section>
+
+  <!-- 2. PANEL DE CUMPLIMIENTO DIARIO (SOLO VISIBLE TRAS GUARDAR CALIBRACIÓN) -->
+  <section id="nutGamerPanel" class="panel" hidden>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+      <div>
+        <span class="step-badge" style="margin-bottom:4px;">PANEL DE CUMPLIMIENTO DIARIO</span>
+        <h2 style="margin:0;">Ranuras de Ingesta · Modo Gamer</h2>
+      </div>
+      <div id="nutSummaryPct" class="step-badge" style="font-size:13px; margin:0;">0% completado</div>
+    </div>
+
+    <p id="nutScheduleBanner" class="muted" style="margin-top:6px;"></p>
+
+    <div id="nutDayTypeSwitch" class="prog-source-switch" hidden>
+      <button type="button" id="nutTrainDayBtn" class="prog-source-btn active" onclick="setNutritionDayMode('training')">🏋️ Día de Entreno</button>
+      <button type="button" id="nutRestDayBtn" class="prog-source-btn" onclick="setNutritionDayMode('rest')">🛌 Día de Descanso</button>
+    </div>
+
+    <div id="nutMetricsContainer" style="margin-top:10px;"></div>
+
+    <div class="actions" style="margin-top:14px;">
+      <button type="button" class="secondary" onclick="openGamerHudModal(true)">🎮 Abrir Ventana Flotante HUD</button>
+      <button type="button" class="secondary" onclick="snoozeNutritionReminder(30)">⏰ Recuérdame más tarde (+30m)</button>
+    </div>
+    <div class="actions" style="margin-top:8px;">
+      <button type="button" class="secondary" onclick="enableBrowserNotifications()">🔔 Activar Alertas (App Cerrada)</button>
+      <button type="button" class="secondary" onclick="triggerTestSwNotification()">⚡ Probar Notificación Gamer</button>
+    </div>
+    <p id="nutReminderStatus" class="muted" style="margin-top:8px;"></p>
+  </section>
+
+  <!-- 3. GRÁFICO ESTADÍSTICO NEÓN E HISTORIAL -->
+  <section id="nutStatsPanel" class="panel" hidden>
+    <h2>Evolución Estadística Nutricional</h2>
+    <p>Seguimiento diario archivado automáticamente cada 24 horas en almacenamiento local.</p>
+
+    <label for="nutStatMetricSelect">Variable a graficar:</label>
+    <select id="nutStatMetricSelect" onchange="renderNutritionStatsChart()">
+      <option value="overall">Cumplimiento Global Diario (%)</option>
+      <option value="calories">Energía Total (%)</option>
+      <option value="proteinG">Proteína (%)</option>
+      <option value="carbsG">Carbohidratos (%)</option>
+      <option value="fatG">Grasas (%)</option>
+      <option value="fiberG">Fibra Dietética (%)</option>
+      <option value="waterMl">Hidratación (%)</option>
+    </select>
+
+    <div class="chart-container" style="height: 290px;">
+      <svg id="nutNeonSVG" class="neon-chart" viewBox="0 0 500 240"></svg>
+    </div>
+
+    <p id="nutAdaptationSuggestion" class="muted"></p>
+    <div class="actions">
+      <button type="button" id="nutApplyAdaptationBtn" class="secondary" onclick="applyAdaptiveSuggestion()" hidden>Confirmar ajuste semanal</button>
+      <button type="button" class="secondary" onclick="exportNutritionHistoryToExcel()">📥 Exportar Historial Nutricional (.xlsx)</button>
+    </div>
+
+    <h3 style="font-size:15px; margin-top:16px; color:var(--gold);">Versiones Guardadas (TargetHistory)</h3>
+    <div id="nutHistoryList" style="margin-top:8px;"></div>
+  </section>
+</div>  
 </main>
 
 <script>
@@ -1624,7 +1823,8 @@ async function closeForm() {
     };
 
     records = [];
-
+nutState = { activeTarget: null, history: [], daily: null, historyLog: [], dayMode: "training", lastAlertKey: "" };
+    renderNutritionModule();
     $("client").value = "";
     $("date").value = today();
     applyDraft({});
@@ -1649,11 +1849,8 @@ async function init() {
   db = await openDB();
 // LLAMADA NECESARIA PARA LA ANTROPOMETRÍA:
   initAnthroModule();
-
-  $("exerciseSearch").addEventListener("input", (e) => renderExercises(e.target.value));
-  $("startBtn").addEventListener("click", beginSession);
-  $("saveBtn").addEventListener("click", saveExercise);
-  $("exportBtn").addEventListener("click", exportExcel);
+await registerServiceWorker();
+await initNutritionModule();
   $("date").value = today();
   const saved = await getSetting("app");
   if (saved) app = saved;
@@ -1810,7 +2007,11 @@ document.addEventListener("click", event => {
   } else if (app.session?.status === "finished") {
     showScreen("welcome");
   }
-
+const params = new URLSearchParams(window.location.search);
+if (params.get("hud") === "nutrition" && nutState.activeTarget) {
+  switchTab("nutrition");
+  openGamerHudModal(true);
+}
   if (navigator.storage?.persist) {
     navigator.storage.persist().catch(() => {});
   }
@@ -1874,7 +2075,8 @@ function switchTab(tabId) {
   $("tab-anthro-form").hidden = tabId !== "anthro-form";
   $("tab-anthro-reports").hidden = tabId !== "anthro-reports";
   $("tab-progressive").hidden = tabId !== "progressive";
-
+$("tab-nutrition").hidden = tabId !== "nutrition";
+  
   document.querySelectorAll(".dock-item").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.tab === tabId);
   });
@@ -1887,6 +2089,9 @@ function switchTab(tabId) {
   if (tabId === "anthro-form" && !$("anthroStepCard").hidden) {
     renderAnthroStep();
   }
+  if (tabId === "nutrition" && nutState.activeTarget) {
+  checkDayRolloverAndRender();
+}
 }
 
 /* ----------------------------------------------------
@@ -2609,6 +2814,719 @@ function resetProgressiveModule() {
   $("progEmptyMsg").hidden = true;
   notify("Módulo de Carga Progresiva limpiado.");
 }  
+  async function saveCurrentAnthroSession() {
+  const activeWeek = $("anthroWeekSelect").value;
+  await saveSetting(`anthro_${activeWeek}`, { week: activeWeek, values: currentAnthroValues, savedAt: new Date().toISOString() });
+  notify(`Medidas de ${activeWeek} guardadas localmente.`);
+}
+
+function drawNeonSingleSeries(svg, rawPoints, prefix, suffix = "") {
+  svg.innerHTML = "";
+  if (!rawPoints.length) return;
+  const ns = "http://www.w3.org/2000/svg";
+  const width = 500, height = 240, padding = 42;
+  const baselineY = height - padding;
+  const clampY = y => Math.max(padding - 8, Math.min(baselineY, y));
+  const UP_COLOR = "#39ff14", DOWN_COLOR = "#ff6d00";
+
+  const values = rawPoints.map(d => d.value);
+  let minVal = Math.min(...values), maxVal = Math.max(...values);
+  if (minVal === maxVal) { minVal = Math.max(0, minVal - 5); maxVal = maxVal + 5; }
+  else { const diff = maxVal - minVal; minVal = Math.max(0, minVal - diff * 0.15); maxVal = maxVal + diff * 0.15; }
+
+  const points = rawPoints.map((pt, i) => {
+    const x = rawPoints.length === 1 ? width / 2 : padding + (i * (width - 2 * padding) / (rawPoints.length - 1));
+    const ratio = (pt.value - minVal) / (maxVal - minVal);
+    return { x, y: baselineY - (ratio * (height - 2 * padding)), label: pt.label, value: pt.value };
+  });
+
+  const defs = document.createElementNS(ns, "defs");
+  svg.appendChild(defs);
+
+  for (let g = 0; g <= 3; g++) {
+    const gridY = baselineY - (g * (height - 2 * padding) / 3);
+    const line = document.createElementNS(ns, "line");
+    line.setAttribute("x1", padding); line.setAttribute("y1", gridY);
+    line.setAttribute("x2", width - padding); line.setAttribute("y2", gridY);
+    line.setAttribute("class", "chart-grid");
+    svg.appendChild(line);
+  }
+
+  let currentColor = UP_COLOR;
+  const nodeColors = [currentColor];
+
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = i > 0 ? points[i - 1] : points[0];
+    const p1 = points[i], p2 = points[i + 1];
+    const p3 = i < points.length - 2 ? points[i + 2] : p2;
+
+    let startColor = currentColor, endColor = currentColor;
+    if (p2.value > p1.value) endColor = UP_COLOR;
+    else if (p2.value < p1.value) endColor = DOWN_COLOR;
+    currentColor = endColor;
+    nodeColors.push(endColor);
+
+    const tension = 0.2;
+    const cp1x = p1.x + (p2.x - p0.x) * tension;
+    const cp1y = clampY(p1.y + (p2.y - p0.y) * tension);
+    const cp2x = p2.x - (p3.x - p1.x) * tension;
+    const cp2y = clampY(p2.y - (p3.y - p1.y) * tension);
+
+    const strokeGradId = `${prefix}_stroke_${i}`;
+    const strokeGrad = document.createElementNS(ns, "linearGradient");
+    strokeGrad.setAttribute("id", strokeGradId); strokeGrad.setAttribute("gradientUnits", "userSpaceOnUse");
+    strokeGrad.setAttribute("x1", p1.x); strokeGrad.setAttribute("y1", p1.y);
+    strokeGrad.setAttribute("x2", p2.x); strokeGrad.setAttribute("y2", p2.y);
+    const s1 = document.createElementNS(ns, "stop"); s1.setAttribute("offset", "0%"); s1.setAttribute("stop-color", startColor);
+    const s2 = document.createElementNS(ns, "stop"); s2.setAttribute("offset", "100%"); s2.setAttribute("stop-color", endColor);
+    strokeGrad.appendChild(s1); strokeGrad.appendChild(s2); defs.appendChild(strokeGrad);
+
+    const areaGradId = `${prefix}_area_${i}`;
+    const areaGrad = document.createElementNS(ns, "linearGradient");
+    areaGrad.setAttribute("id", areaGradId); areaGrad.setAttribute("gradientUnits", "userSpaceOnUse");
+    areaGrad.setAttribute("x1", 0); areaGrad.setAttribute("y1", padding);
+    areaGrad.setAttribute("x2", 0); areaGrad.setAttribute("y2", baselineY);
+    const a1 = document.createElementNS(ns, "stop"); a1.setAttribute("offset", "0%"); a1.setAttribute("stop-color", endColor); a1.setAttribute("stop-opacity", "0.28");
+    const a2 = document.createElementNS(ns, "stop"); a2.setAttribute("offset", "100%"); a2.setAttribute("stop-color", endColor); a2.setAttribute("stop-opacity", "0.0");
+    areaGrad.appendChild(a1); areaGrad.appendChild(a2); defs.appendChild(areaGrad);
+
+    const areaPath = document.createElementNS(ns, "path");
+    areaPath.setAttribute("d", `M ${p1.x} ${baselineY} L ${p1.x} ${p1.y} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p2.x} ${p2.y} L ${p2.x} ${baselineY} Z`);
+    areaPath.setAttribute("fill", `url(#${areaGradId})`); svg.appendChild(areaPath);
+
+    const curvePath = document.createElementNS(ns, "path");
+    curvePath.setAttribute("d", `M ${p1.x} ${p1.y} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p2.x} ${p2.y}`);
+    curvePath.setAttribute("fill", "none"); curvePath.setAttribute("stroke", `url(#${strokeGradId})`);
+    curvePath.setAttribute("stroke-width", "3.5"); curvePath.setAttribute("stroke-linecap", "round");
+    curvePath.style.filter = `drop-shadow(0px 0px 7px ${endColor}99)`; svg.appendChild(curvePath);
+  }
+
+  points.forEach((pt, i) => {
+    const ptColor = nodeColors[i] || UP_COLOR;
+    const circle = document.createElementNS(ns, "circle");
+    circle.setAttribute("cx", pt.x); circle.setAttribute("cy", pt.y); circle.setAttribute("r", "5");
+    circle.setAttribute("fill", "#121417"); circle.setAttribute("stroke", ptColor); circle.setAttribute("stroke-width", "2.5");
+
+    const txtVal = document.createElementNS(ns, "text");
+    txtVal.setAttribute("x", pt.x); txtVal.setAttribute("y", pt.y - 10);
+    txtVal.setAttribute("class", "chart-value-label"); txtVal.textContent = `${pt.value}${suffix}`;
+
+    const txtLbl = document.createElementNS(ns, "text");
+    txtLbl.setAttribute("x", pt.x); txtLbl.setAttribute("y", height - 14);
+    txtLbl.setAttribute("class", "chart-axis-text"); txtLbl.setAttribute("text-anchor", "middle"); txtLbl.textContent = pt.label;
+
+    svg.appendChild(circle); svg.appendChild(txtVal); svg.appendChild(txtLbl);
+  });
+}
+
+/* ====================================================
+   MÓDULO DE NUTRICIÓN, CALIBRACIÓN FISIOLÓGICA Y MODO GAMER
+==================================================== */
+const NUT_STORE_PROFILE = "nutrition_profile";
+const NUT_STORE_DAILY_PREFIX = "nutrition_daily_";
+const NUT_STORE_HISTORY_LOG = "nutrition_history_log";
+
+const NUT_METRICS_META = [
+  { key: "calories", label: "Energía Total", unit: "kcal", svg: "./svg/nutrition/energia.svg" },
+  { key: "proteinG", label: "Proteína", unit: "g", svg: "./svg/nutrition/proteina.svg" },
+  { key: "carbsG", label: "Carbohidratos", unit: "g", svg: "./svg/nutrition/carbohidratos.svg" },
+  { key: "fatG", label: "Grasas", unit: "g", svg: "./svg/nutrition/grasas.svg" },
+  { key: "fiberG", label: "Fibra Dietética", unit: "g", svg: "./svg/nutrition/fibra.svg" },
+  { key: "waterMl", label: "Hidratación", unit: "ml", svg: "./svg/nutrition/hidratacion.svg" }
+];
+
+let nutState = { activeTarget: null, history: [], daily: null, historyLog: [], dayMode: "training", lastAlertKey: "" };
+let nutWatcherTimer = null;
+
+async function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  try {
+    const reg = await navigator.serviceWorker.register("./sw.js");
+    if ("periodicSync" in reg) {
+      const status = await navigator.permissions.query({ name: "periodic-background-sync" });
+      if (status.state === "granted") {
+        await reg.periodicSync.register("iron-track-nutrition-check", { minInterval: 30 * 60 * 1000 });
+      }
+    }
+    navigator.serviceWorker.addEventListener("message", async (event) => {
+      if (event.data?.type === "NUTRITION_UPDATED_FROM_SW") await reloadNutritionDailyFromDB();
+      if (event.data?.type === "OPEN_GAMER_HUD_MODAL") { switchTab("nutrition"); openGamerHudModal(true); }
+    });
+  } catch (err) {
+    console.warn("SW no registrado:", err);
+  }
+}
+
+const GamerSFX = (() => {
+  let ctx = null, muted = false;
+  function tone(freq, type = "triangle", duration = 0.12, delay = 0) {
+    if (muted) return;
+    try {
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay); osc.stop(ctx.currentTime + delay + duration);
+    } catch (_) {}
+  }
+  return {
+    tick: (idx = 0) => tone(440 + idx * 85, "triangle", 0.1),
+    victory: () => { tone(523.25, "triangle", 0.12, 0); tone(659.25, "triangle", 0.12, 0.1); tone(783.99, "triangle", 0.24, 0.2); },
+    toggle: () => (muted = !muted)
+  };
+})();
+
+function toggleGamerSound() { $("nutMuteBtn").textContent = GamerSFX.toggle() ? "🔇 SFX OFF" : "🔊 SFX ON"; }
+
+function syncNutSlider(el, labelId, suffix, isOptionalZero = false) {
+  const val = Number(el.value);
+  $(labelId).textContent = (isOptionalZero && val <= 0) ? "No definida" : `${val.toFixed(el.step.includes(".") ? 1 : 0)}${suffix}`;
+  updateCalibrationPreview();
+}
+
+function stepNutSlider(sliderId, delta, labelId, suffix, isOptionalZero = false) {
+  const el = $(sliderId);
+  el.value = Math.min(Number(el.max), Math.max(Number(el.min), Number(el.value) + delta));
+  syncNutSlider(el, labelId, suffix, isOptionalZero);
+  GamerSFX.tick(0);
+}
+
+function syncNutHour(el, labelId) { $(labelId).textContent = `${String(el.value).padStart(2, "0")}:00`; updateCalibrationPreview(); }
+
+function stepNutHour(sliderId, delta, labelId) {
+  const el = $(sliderId);
+  el.value = Math.min(Number(el.max), Math.max(Number(el.min), Number(el.value) + delta));
+  syncNutHour(el, labelId);
+  GamerSFX.tick(0);
+}
+
+function getPartPercentages(partsCount) { return partsCount === 3 ? [33, 67, 100] : [25, 50, 75, 100]; }
+
+function getSplitAmounts(total, partsCount) {
+  const base = Number((total / partsCount).toFixed(1));
+  const arr = Array.from({ length: partsCount }, () => base);
+  const sumPrev = arr.slice(0, -1).reduce((a, b) => a + b, 0);
+  arr[partsCount - 1] = Number(Math.max(0, total - sumPrev).toFixed(1));
+  return arr;
+}
+
+function readCalibrationInputs() {
+  return {
+    age: Number($("nutAgeRange").value), sex: $("nutSex").value,
+    weight: Number($("nutWeightRange").value), height: Number($("nutHeightRange").value),
+    naf: Number($("nutActivity").value), goal: $("nutGoal").value,
+    partsCount: Number($("nutParts").value) === 3 ? 3 : 4,
+    lbm: Number($("nutLbmRange").value) > 0 ? Number($("nutLbmRange").value) : null,
+    formula: $("nutFormula").value, climate: $("nutClimate").value,
+    wakeHour: Number($("nutWakeRange").value), sleepHour: Number($("nutSleepRange").value),
+    dayMode: nutState.dayMode || "training"
+  };
+}
+
+function calculateNutritionTargets(input) {
+  const age = Number(input.age), weight = Number(input.weight), height = Number(input.height);
+  const naf = Number(input.naf) || 1.55, partsCount = Number(input.partsCount) === 3 ? 3 : 4;
+  const lbm = input.lbm && Number(input.lbm) > 0 ? Number(input.lbm) : null;
+  const sex = input.sex;
+  let goal = input.goal;
+  const formulaChoice = input.formula || "auto", climate = input.climate || "temperate", dayMode = input.dayMode || "training";
+  const warnings = [];
+  let specialRoute = "standard";
+
+  if (sex === "pregnancy_lactation" || sex === "clinical") {
+    specialRoute = "professional_referral";
+    warnings.push("Contexto especial (embarazo, lactancia o condición clínica): se excluye el cálculo deportivo estándar. Consulta orientación médica/nutricional profesional.");
+  }
+
+  let ageGroup = "adult";
+  if (age < 18) {
+    ageGroup = "youth";
+    if (goal === "deficit") {
+      goal = "maintenance";
+      warnings.push("Menores de 18 años: se bloquean déficits agresivos y se prioriza crecimiento y desarrollo con acompañamiento pediátrico/nutricional.");
+    } else {
+      warnings.push("Ruta juvenil (<18 años): cálculo adaptado a crecimiento y actividad sin restricciones extremas.");
+    }
+  } else if (age >= 65) {
+    ageGroup = "older_adult";
+    if (goal === "deficit") {
+      goal = "maintenance";
+      warnings.push("Tercera edad (65+): se evitan déficits severos para preservar masa muscular y fuerza funcional. Consulta revisión médica si hay medicación o patologías.");
+    } else {
+      warnings.push("Tercera edad (65+): prioridad en preservación muscular, fibra e hidratación (menor sensación de sed).");
+    }
+  }
+
+  let ree, reeFormula;
+  const isMale = sex === "male";
+
+  if (ageGroup === "youth" && formulaChoice === "auto") {
+    ree = isMale ? (17.686 * weight + 658.2) : (13.384 * weight + 692.6);
+    reeFormula = "Schofield (juvenil)";
+  } else if ((formulaChoice === "cunningham" || (formulaChoice === "auto" && lbm)) && lbm) {
+    ree = 500 + 22 * lbm; reeFormula = "Cunningham (MLG)";
+  } else if (formulaChoice === "katch" && lbm) {
+    ree = 370 + 21.6 * lbm; reeFormula = "Katch-McArdle (MLG)";
+  } else if (formulaChoice === "harris") {
+    ree = isMale ? 88.362 + 13.397 * weight + 4.799 * height - 5.677 * age : 447.593 + 9.247 * weight + 3.098 * height - 4.330 * age;
+    reeFormula = "Harris-Benedict Revisada";
+  } else {
+    ree = isMale ? 10 * weight + 6.25 * height - 5 * age + 5 : 10 * weight + 6.25 * height - 5 * age - 161;
+    reeFormula = "Mifflin-St Jeor";
+  }
+
+  const tdee = Math.round(ree * naf);
+
+  let factor = 1.0;
+  if (goal === "surplus") factor = ageGroup === "adult" ? 1.08 : 1.05;
+  if (goal === "deficit" && ageGroup === "adult") factor = 0.85;
+  if (goal === "recomp") factor = dayMode === "training" ? 1.03 : 0.90;
+  if (goal === "maintenance" && ageGroup === "adult") factor = dayMode === "training" ? 1.04 : 0.96;
+
+  let calories = Math.round(tdee * factor);
+
+  let proteinG;
+  if (goal === "deficit" && lbm && ageGroup === "adult") {
+    proteinG = Math.round(lbm * 2.5);
+  } else {
+    const pFactor = goal === "surplus" ? 1.8 : goal === "deficit" ? 2.0 : ageGroup === "older_adult" ? 1.4 : 1.6;
+    const baseMass = lbm && weight > 100 ? lbm * 1.15 : weight;
+    proteinG = Math.round(baseMass * pFactor);
+  }
+
+  const fatPct = goal === "deficit" ? 0.25 : 0.28;
+  let fatG = Math.max(Math.round(weight * 0.6), Math.round((calories * fatPct) / 9));
+
+  let carbsG = Math.round((calories - proteinG * 4 - fatG * 9) / 4);
+  if (carbsG < 50) {
+    fatG = Math.round(weight * 0.5);
+    carbsG = Math.round((calories - proteinG * 4 - fatG * 9) / 4);
+    if (carbsG < 50) {
+      carbsG = 50;
+      calories = proteinG * 4 + fatG * 9 + carbsG * 4;
+      warnings.push(`Ajuste de seguridad: calorías recalibradas a ${calories} kcal para garantizar energía mínima disponible (50g carbohidratos + grasas esenciales).`);
+    } else {
+      warnings.push("Grasas ajustadas al mínimo fisiológico (0.5 g/kg) para preservar carbohidratos de entrenamiento.");
+    }
+  }
+
+  const fiberG = Math.max(14, Math.round((calories / 1000) * 14));
+  let mlPerKg = ageGroup === "older_adult" ? 30 : 33;
+  if (climate === "hot") mlPerKg += 5;
+  if (naf >= 1.725) mlPerKg += 3;
+  const waterMl = Math.round(weight * mlPerKg);
+  const liquidsOnlyMl = Math.round(waterMl * 0.8);
+
+  const totals = { calories, proteinG, carbsG, fatG, fiberG, waterMl };
+  const divisions = {};
+  Object.entries(totals).forEach(([k, v]) => { divisions[k] = getSplitAmounts(v, partsCount); });
+
+  return {
+    id: crypto.randomUUID(), createdAt: new Date().toISOString(), ageGroup, specialRoute,
+    ree: Math.round(ree), reeFormula, tdee, goal, dayMode, partsCount,
+    wakeHour: input.wakeHour, sleepHour: input.sleepHour,
+    liquidsOnlyMl, totals, divisions, warnings, rawInput: input
+  };
+}
+
+function updateCalibrationPreview() {
+  const preview = calculateNutritionTargets(readCalibrationInputs());
+  $("calibPreviewFormula").textContent = preview.reeFormula;
+  $("calibPreviewGrid").innerHTML = `
+    <div class="calib-mini-stat"><span>REE Basal</span><strong>${preview.ree} kcal</strong></div>
+    <div class="calib-mini-stat"><span>TDEE Diario</span><strong>${preview.tdee} kcal</strong></div>
+    <div class="calib-mini-stat"><span>Meta Objetivo</span><strong>${preview.totals.calories} kcal</strong></div>
+    <div class="calib-mini-stat"><span>Proteína</span><strong>${preview.totals.proteinG} g</strong></div>
+    <div class="calib-mini-stat"><span>Carbos / Grasas</span><strong>${preview.totals.carbsG}g / ${preview.totals.fatG}g</strong></div>
+    <div class="calib-mini-stat"><span>Agua Total</span><strong>${preview.totals.waterMl} ml</strong></div>
+  `;
+}
+
+function buildEmptyDailyProgress(partsCount, dateStr = today()) {
+  const completed = {};
+  NUT_METRICS_META.forEach(m => { completed[m.key] = Array.from({ length: partsCount }, () => false); });
+  return { date: dateStr, partsCount, completed, snoozeUntil: 0 };
+}
+
+function computeMetricProgress(doneArr, partsCount) {
+  const pctSteps = getPartPercentages(partsCount);
+  let lastDoneIndex = -1;
+  for (let i = 0; i < doneArr.length; i++) if (doneArr[i]) lastDoneIndex = i;
+  return { pct: lastDoneIndex >= 0 ? pctSteps[lastDoneIndex] : 0, doneCount: lastDoneIndex >= 0 ? lastDoneIndex + 1 : 0, lastDoneIndex };
+}
+
+function computeOverallDailyPct(dailyObj) {
+  if (!dailyObj?.completed) return 0;
+  let sum = 0;
+  NUT_METRICS_META.forEach(m => { sum += computeMetricProgress(dailyObj.completed[m.key] || [], dailyObj.partsCount).pct; });
+  return Math.round(sum / NUT_METRICS_META.length);
+}
+
+async function checkDayRolloverAndRender() {
+  if (!nutState.activeTarget) return;
+  const currentDate = today();
+
+  if (nutState.daily?.date && nutState.daily.date !== currentDate) {
+    const prevDate = nutState.daily.date;
+    const overallPct = computeOverallDailyPct(nutState.daily);
+    const breakdown = {};
+    NUT_METRICS_META.forEach(m => { breakdown[m.key] = computeMetricProgress(nutState.daily.completed[m.key], nutState.daily.partsCount).pct; });
+
+    if (!nutState.historyLog.some(item => item.date === prevDate)) {
+      nutState.historyLog.push({ date: prevDate, overallPct, breakdown, goal: nutState.activeTarget.goal, targetCalories: nutState.activeTarget.totals.calories });
+      nutState.historyLog.sort((a, b) => a.date.localeCompare(b.date));
+      await saveSetting(NUT_STORE_HISTORY_LOG, nutState.historyLog);
+    }
+
+    nutState.daily = buildEmptyDailyProgress(nutState.activeTarget.partsCount, currentDate);
+    await saveSetting(`${NUT_STORE_DAILY_PREFIX}${currentDate}`, nutState.daily);
+    notify(`Nuevo día (${currentDate}): avance anterior guardado y ranuras reiniciadas al 0%.`);
+  }
+  renderNutritionModule();
+}
+
+async function saveNutritionProfile() {
+  const input = readCalibrationInputs();
+  if (input.sleepHour <= input.wakeHour + 4) {
+    notify("El silencio nocturno debe ser al menos 5 horas después del inicio activo.");
+    return;
+  }
+
+  const target = calculateNutritionTargets(input);
+  if (nutState.activeTarget) nutState.history.unshift(nutState.activeTarget);
+  nutState.activeTarget = target;
+
+  const prevDoneCount = nutState.daily ? computeMetricProgress(nutState.daily.completed.calories, nutState.daily.partsCount).doneCount : 0;
+  const nextDaily = buildEmptyDailyProgress(target.partsCount, today());
+  const mappedDone = Math.min(target.partsCount, prevDoneCount);
+  Object.keys(nextDaily.completed).forEach(k => { for (let i = 0; i < mappedDone; i++) nextDaily.completed[k][i] = true; });
+  nutState.daily = nextDaily;
+
+  await saveSetting(NUT_STORE_PROFILE, { activeTarget: nutState.activeTarget, history: nutState.history });
+  await saveSetting(`${NUT_STORE_DAILY_PREFIX}${today()}`, nutState.daily);
+
+  GamerSFX.victory();
+  renderNutritionModule();
+  evaluateGamerSchedule(true);
+  notify("Calibración Fisiológica guardada. Panel de Cumplimiento Diario activado.");
+}
+
+async function setNutritionDayMode(mode) {
+  if (!nutState.activeTarget) return;
+  nutState.dayMode = mode;
+  const updated = calculateNutritionTargets({ ...nutState.activeTarget.rawInput, dayMode: mode });
+  updated.id = nutState.activeTarget.id;
+  updated.createdAt = nutState.activeTarget.createdAt;
+  nutState.activeTarget = updated;
+  await saveSetting(NUT_STORE_PROFILE, { activeTarget: nutState.activeTarget, history: nutState.history });
+  renderNutritionModule();
+  GamerSFX.tick(1);
+}
+
+async function toggleGamerPart(metricKey, partIndex) {
+  if (!nutState.activeTarget || !nutState.daily) return;
+  await checkDayRolloverAndRender();
+
+  const partsCount = nutState.activeTarget.partsCount;
+  const arr = nutState.daily.completed[metricKey];
+  const currentlyDone = arr[partIndex];
+  for (let i = 0; i < partsCount; i++) arr[i] = currentlyDone ? i < partIndex : i <= partIndex;
+
+  await saveSetting(`${NUT_STORE_DAILY_PREFIX}${today()}`, nutState.daily);
+  renderNutritionModule(metricKey, partIndex);
+
+  const info = computeMetricProgress(arr, partsCount);
+  if (!currentlyDone) info.pct === 100 ? GamerSFX.victory() : GamerSFX.tick(partIndex);
+  const deltaStep = getPartPercentages(partsCount)[0];
+  notify(currentlyDone ? `Ranura actualizada: ${info.pct}% acumulado.` : `+${deltaStep}% cargado · ${info.pct}% completado.`);
+}
+
+function getActiveSlotIndex(target) {
+  const now = new Date();
+  const currentMins = now.getHours() * 60 + now.getMinutes();
+  const wakeMins = (target.wakeHour ?? 7) * 60, sleepMins = (target.sleepHour ?? 22) * 60;
+  if (currentMins < wakeMins || currentMins >= sleepMins) return -1;
+  const slotSpan = (sleepMins - wakeMins) / target.partsCount;
+  return Math.min(target.partsCount - 1, Math.max(0, Math.floor((currentMins - wakeMins) / slotSpan)));
+}
+
+function formatSlotWindow(target, slotIdx) {
+  const wakeMins = (target.wakeHour ?? 7) * 60, sleepMins = (target.sleepHour ?? 22) * 60;
+  const span = (sleepMins - wakeMins) / target.partsCount;
+  const startM = Math.round(wakeMins + slotIdx * span), endM = Math.round(wakeMins + (slotIdx + 1) * span);
+  const fmt = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  return `${fmt(startM)} – ${fmt(endM)}`;
+}
+
+function evaluateGamerSchedule(silentBannerOnly = false) {
+  const target = nutState.activeTarget;
+  if (!target || !nutState.daily) return;
+
+  const slotIdx = getActiveSlotIndex(target);
+  if (slotIdx === -1) {
+    $("nutScheduleBanner").textContent = `🌙 Horario de descanso (${String(target.sleepHour).padStart(2,"0")}:00–${String(target.wakeHour).padStart(2,"0")}:00). Alertas pausadas.`;
+    return;
+  }
+
+  $("nutScheduleBanner").textContent = `☀️ Ventana activa · Ranura sugerida actual: R${slotIdx + 1}/${target.partsCount} (${formatSlotWindow(target, slotIdx)})`;
+
+  if (nutState.daily.snoozeUntil && Date.now() < nutState.daily.snoozeUntil) {
+    const mins = Math.ceil((nutState.daily.snoozeUntil - Date.now()) / 60000);
+    $("nutReminderStatus").textContent = `⏰ Recordatorio pospuesto (${mins} min restantes).`;
+    return;
+  }
+
+  const isPending = NUT_METRICS_META.some(m => !nutState.daily.completed[m.key][slotIdx]);
+  const alertKey = `${today()}_slot_${slotIdx}`;
+  if (!silentBannerOnly && isPending && nutState.lastAlertKey !== alertKey) {
+    nutState.lastAlertKey = alertKey;
+    openGamerHudModal(false);
+    if (navigator.serviceWorker?.controller) navigator.serviceWorker.controller.postMessage({ type: "CHECK_NUTRITION_SLOT", forceTest: false });
+  }
+}
+
+function openGamerHudModal(manual = false) {
+  const target = nutState.activeTarget;
+  if (!target || !nutState.daily) return;
+
+  let slotIdx = getActiveSlotIndex(target);
+  if (slotIdx < 0 || manual) {
+    const firstIncomplete = nutState.daily.completed.calories.findIndex(d => !d);
+    if (slotIdx < 0) slotIdx = firstIncomplete >= 0 ? firstIncomplete : 0;
+  }
+
+  $("hudModalTitle").textContent = `Ranura ${slotIdx + 1} de ${target.partsCount} · ${formatSlotWindow(target, slotIdx)}`;
+  $("hudModalSubtitle").textContent = `Cumplimiento global del día: ${computeOverallDailyPct(nutState.daily)}%. Toca cada ítem completado:`;
+
+  const grid = $("hudModalTiles");
+  grid.innerHTML = "";
+  NUT_METRICS_META.forEach(m => {
+    const done = nutState.daily.completed[m.key][slotIdx];
+    const amt = target.divisions[m.key][slotIdx];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `hud-item-tile ${done ? "done" : ""}`;
+    btn.innerHTML = `<img src="${m.svg}" alt="${m.label}"><strong>${amt} ${m.unit}</strong><span>${done ? "✓ Cargado" : m.label}</span>`;
+    btn.onclick = async () => { await toggleGamerPart(m.key, slotIdx); openGamerHudModal(manual); };
+    grid.appendChild(btn);
+  });
+
+  $("gamerHudModal").hidden = false;
+  $("gamerHudModal").dataset.slotIdx = String(slotIdx);
+}
+
+function closeGamerHudModal() { $("gamerHudModal").hidden = true; }
+
+async function completeAllInHudModal() {
+  const slotIdx = Number($("gamerHudModal").dataset.slotIdx || 0);
+  if (!nutState.activeTarget || !nutState.daily) return;
+  const partsCount = nutState.activeTarget.partsCount;
+  NUT_METRICS_META.forEach(m => { for (let i = 0; i <= slotIdx; i++) if (i < partsCount) nutState.daily.completed[m.key][i] = true; });
+  nutState.daily.snoozeUntil = 0;
+  await saveSetting(`${NUT_STORE_DAILY_PREFIX}${today()}`, nutState.daily);
+  GamerSFX.victory(); renderNutritionModule(); closeGamerHudModal();
+  notify(`⚡ Ranura ${slotIdx + 1} completada al 100% en todas las variables.`);
+}
+
+async function snoozeNutritionReminder(minutes = 30) {
+  if (!nutState.daily) return;
+  nutState.daily.snoozeUntil = Date.now() + minutes * 60 * 1000;
+  await saveSetting(`${NUT_STORE_DAILY_PREFIX}${today()}`, nutState.daily);
+  $("nutReminderStatus").textContent = `⏰ Alerta pospuesta ${minutes} min (sin sumar porcentaje ni bloquear ranuras).`;
+  notify(`Te recordaré en ${minutes} minutos.`);
+}
+
+async function snoozeFromHudModal(minutes = 30) { await snoozeNutritionReminder(minutes); closeGamerHudModal(); }
+
+async function enableBrowserNotifications() {
+  if (!("Notification" in window)) {
+    $("nutReminderStatus").textContent = "Este navegador no soporta notificaciones nativas; la ventana flotante HUD sigue activa.";
+    return;
+  }
+  const perm = await Notification.requestPermission();
+  $("nutReminderStatus").textContent = perm === "granted"
+    ? "✅ Alertas del sistema activadas. Funcionarán incluso con la app cerrada respetando tu horario activo."
+    : "Permiso no concedido; se usará la ventana flotante HUD interna.";
+}
+
+function triggerTestSwNotification() {
+  if (navigator.serviceWorker?.controller) {
+    navigator.serviceWorker.controller.postMessage({ type: "CHECK_NUTRITION_SLOT", forceTest: true });
+    notify("Notificación de prueba enviada al Service Worker.");
+  } else {
+    openGamerHudModal(true);
+  }
+}
+
+function renderNutritionModule(highlightKey = null, highlightIdx = null) {
+  const target = nutState.activeTarget;
+  const gBox = $("nutGuidanceBox");
+
+  if (!target) {
+    $("nutGamerPanel").hidden = true;
+    $("nutStatsPanel").hidden = true;
+    return;
+  }
+
+  if (target.warnings?.length) { gBox.hidden = false; gBox.innerHTML = target.warnings.map(w => `<div>• ${w}</div>`).join(""); }
+  else gBox.hidden = true;
+
+  $("nutGamerPanel").hidden = false;
+  $("nutStatsPanel").hidden = false;
+
+  const showDaySwitch = target.goal === "maintenance" || target.goal === "recomp";
+  $("nutDayTypeSwitch").hidden = !showDaySwitch;
+  if (showDaySwitch) {
+    $("nutTrainDayBtn").classList.toggle("active", target.dayMode === "training");
+    $("nutRestDayBtn").classList.toggle("active", target.dayMode === "rest");
+  }
+
+  const container = $("nutMetricsContainer");
+  container.innerHTML = "";
+
+  NUT_METRICS_META.forEach(({ key, label, unit, svg }) => {
+    const doneArr = nutState.daily.completed[key];
+    const parts = target.divisions[key];
+    const { pct } = computeMetricProgress(doneArr, target.partsCount);
+
+    const card = document.createElement("div");
+    card.className = `gamer-card ${pct === 100 ? "completed-all" : ""}`;
+    const subNote = key === "waterMl" ? `Total: ${target.totals[key]} ml (~${target.liquidsOnlyMl} ml bebidas)` : `Meta diaria: ${target.totals[key]} ${unit}`;
+
+    const top = document.createElement("div");
+    top.className = "gamer-card-top";
+    top.innerHTML = `<div><div class="gamer-card-title">${label}</div><div class="gamer-card-sub">${subNote}</div></div><span class="gamer-pct-badge">${pct === 100 ? "★ 100%" : `${pct}%`}</span>`;
+
+    const barBg = document.createElement("div");
+    barBg.className = "gamer-bar-bg";
+    barBg.innerHTML = `<div class="gamer-bar-fill" style="width:${pct}%"></div>`;
+
+    const grid = document.createElement("div");
+    grid.className = "gamer-slots-grid";
+
+    parts.forEach((amount, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const isDone = doneArr[idx];
+      const isPulsing = key === highlightKey && idx === highlightIdx;
+      btn.className = `gamer-slot-btn ${isDone ? "done" : ""} ${isPulsing ? "pulse" : ""}`;
+      btn.innerHTML = `<img class="gamer-slot-img" src="${svg}" alt="${label} R${idx + 1}"><span class="gamer-slot-amount">${amount} ${unit}</span><span class="gamer-slot-tag">${isDone ? `✓ R${idx + 1}` : `R${idx + 1}`}</span>`;
+      btn.onclick = () => toggleGamerPart(key, idx);
+      grid.appendChild(btn);
+    });
+
+    card.append(top, barBg, grid);
+    container.appendChild(card);
+  });
+
+  $("nutSummaryPct").textContent = `${computeOverallDailyPct(nutState.daily)}% diario`;
+  renderNutritionStatsChart();
+  renderTargetHistoryList();
+}
+
+function renderNutritionStatsChart() {
+  const metricKey = $("nutStatMetricSelect").value;
+  const svg = $("nutNeonSVG");
+  const allDays = [...nutState.historyLog];
+
+  if (nutState.daily) {
+    const todayBreakdown = {};
+    NUT_METRICS_META.forEach(m => { todayBreakdown[m.key] = computeMetricProgress(nutState.daily.completed[m.key], nutState.daily.partsCount).pct; });
+    allDays.push({ date: nutState.daily.date.slice(5), overallPct: computeOverallDailyPct(nutState.daily), breakdown: todayBreakdown });
+  }
+
+  const points = allDays.slice(-14).map(d => ({
+    label: d.date.length > 5 ? d.date.slice(5) : d.date,
+    value: metricKey === "overall" ? d.overallPct : (d.breakdown?.[metricKey] ?? 0)
+  }));
+
+  drawNeonSingleSeries(svg, points, "nutstat", "%");
+
+  const pastDays = nutState.historyLog.slice(-7);
+  const suggEl = $("nutAdaptationSuggestion"), applyBtn = $("nutApplyAdaptationBtn");
+  if (pastDays.length < 4) {
+    suggEl.textContent = `Llevas ${pastDays.length}/4 días archivados esta semana para habilitar la recomendación adaptativa.`;
+    applyBtn.hidden = true;
+  } else {
+    const avg = Math.round(pastDays.reduce((a, b) => a + b.overallPct, 0) / pastDays.length);
+    if (avg >= 85) {
+      suggEl.innerHTML = `<strong>Adherencia semanal: ${avg}%</strong>. Consistencia óptima: si tu peso cambió, actualiza tu peso arriba y confirma la recalibración.`;
+      applyBtn.hidden = false;
+    } else {
+      suggEl.innerHTML = `<strong>Adherencia semanal: ${avg}%</strong>. Consolida al menos 85% de cumplimiento antes de modificar calorías.`;
+      applyBtn.hidden = true;
+    }
+  }
+}
+
+function applyAdaptiveSuggestion() { saveNutritionProfile(); notify("Recalibración semanal confirmada y aplicada."); }
+
+function renderTargetHistoryList() {
+  const list = $("nutHistoryList");
+  list.innerHTML = nutState.history.length
+    ? nutState.history.slice(0, 5).map(h =>
+        `<div class="record"><strong>${h.createdAt.slice(0, 10)} · ${h.goal.toUpperCase()} (${h.reeFormula})</strong><div class="muted">${h.totals.calories} kcal · P ${h.totals.proteinG}g · C ${h.totals.carbsG}g · G ${h.totals.fatG}g · ${h.partsCount} ranuras</div></div>`
+      ).join("")
+    : `<p class="muted">Aún no hay versiones anteriores en TargetHistory.</p>`;
+}
+
+async function exportNutritionHistoryToExcel() {
+  const rows = nutState.historyLog.map(d => ({
+    "Fecha": d.date, "Objetivo": d.goal, "Meta Calórica (kcal)": d.targetCalories,
+    "Cumplimiento Global (%)": d.overallPct, "Energía (%)": d.breakdown?.calories ?? 0,
+    "Proteína (%)": d.breakdown?.proteinG ?? 0, "Carbohidratos (%)": d.breakdown?.carbsG ?? 0,
+    "Grasas (%)": d.breakdown?.fatG ?? 0, "Fibra (%)": d.breakdown?.fiberG ?? 0, "Hidratación (%)": d.breakdown?.waterMl ?? 0
+  }));
+  if (!rows.length) { notify("Aún no hay días cerrados en el historial para exportar."); return; }
+  const sheet = XLSX.utils.json_to_sheet(rows);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, sheet, "Cumplimiento_Nutricional");
+  await exportAndOpenWhatsApp(workbook, `IRON_TRACK_Nutricion_${today()}.xlsx`);
+}
+
+async function reloadNutritionDailyFromDB() {
+  const savedDaily = await getSetting(`${NUT_STORE_DAILY_PREFIX}${today()}`);
+  if (savedDaily) { nutState.daily = savedDaily; renderNutritionModule(); }
+}
+
+function hydrateCalibrationFormFromProfile(target) {
+  if (!target?.rawInput) return;
+  const r = target.rawInput;
+  $("nutSex").value = r.sex || "male"; $("nutGoal").value = r.goal || "maintenance";
+  $("nutActivity").value = String(r.naf || 1.55); $("nutParts").value = String(r.partsCount || 4);
+  $("nutFormula").value = r.formula || "auto"; $("nutClimate").value = r.climate || "temperate";
+  $("nutAgeRange").value = r.age || 28; syncNutSlider($("nutAgeRange"), "nutAgeVal", " años");
+  $("nutWeightRange").value = r.weight || 75; syncNutSlider($("nutWeightRange"), "nutWeightVal", " kg");
+  $("nutHeightRange").value = r.height || 175; syncNutSlider($("nutHeightRange"), "nutHeightVal", " cm");
+  $("nutLbmRange").value = r.lbm || 0; syncNutSlider($("nutLbmRange"), "nutLbmVal", " kg", true);
+  $("nutWakeRange").value = r.wakeHour ?? 7; syncNutHour($("nutWakeRange"), "nutWakeVal");
+  $("nutSleepRange").value = r.sleepHour ?? 22; syncNutHour($("nutSleepRange"), "nutSleepVal");
+}
+
+async function initNutritionModule() {
+  updateCalibrationPreview();
+  const savedProfile = await getSetting(NUT_STORE_PROFILE);
+  const savedLog = await getSetting(NUT_STORE_HISTORY_LOG);
+  if (Array.isArray(savedLog)) nutState.historyLog = savedLog;
+
+  if (savedProfile?.activeTarget) {
+    nutState.activeTarget = savedProfile.activeTarget;
+    nutState.history = savedProfile.history || [];
+    nutState.dayMode = savedProfile.activeTarget.dayMode || "training";
+    hydrateCalibrationFormFromProfile(nutState.activeTarget);
+    const savedDaily = await getSetting(`${NUT_STORE_DAILY_PREFIX}${today()}`);
+    nutState.daily = savedDaily || buildEmptyDailyProgress(nutState.activeTarget.partsCount, today());
+    await checkDayRolloverAndRender();
+    evaluateGamerSchedule(false);
+  }
+
+  if (nutWatcherTimer) clearInterval(nutWatcherTimer);
+  nutWatcherTimer = setInterval(() => {
+    if (nutState.activeTarget) { checkDayRolloverAndRender(); evaluateGamerSchedule(false); }
+  }, 60 * 1000);
+}
 </script>
 </body>
   </html>
