@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <radialGradient id="bgWater" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#102c42" />
+      <stop offset="100%" stop-color="#14171c" />
+    </radialGradient>
+    <linearGradient id="liquidGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#00e5ff" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="108" height="108" rx="24" fill="url(#bgWater)" stroke="#00e5ff" stroke-width="3" />
+  
+  <path d="M37 46 C48 42 72 50 83 46 L78 94 C77 97 73 99 60 99 C47 99 43 97 42 94 Z" fill="url(#liquidGrad)" />
+  
+  <circle cx="52" cy="76" r="3.5" fill="#e0f2fe" opacity="0.75" />
+  <circle cx="68" cy="64" r="2.5" fill="#e0f2fe" opacity="0.75" />
+  <circle cx="58" cy="56" r="2" fill="#e0f2fe" opacity="0.75" />
+  
+  <path d="M33 24 L87 24 L79 95 C78 98 73 100 60 100 C47 100 42 98 41 95 Z" fill="none" stroke="#bae6fd" stroke-width="3" stroke-linejoin="round" />
+  
+  <line x1="41" y1="32" x2="46" y2="88" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.45" />
+</svg>
