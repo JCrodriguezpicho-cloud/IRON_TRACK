@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <radialGradient id="bgFat" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1b3622" />
+      <stop offset="100%" stop-color="#14171c" />
+    </radialGradient>
+    <linearGradient id="avoFlesh" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#d9f99d" />
+      <stop offset="100%" stop-color="#65a30d" />
+    </linearGradient>
+    <radialGradient id="avoSeed" cx="38%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#b45309" />
+      <stop offset="100%" stop-color="#451a03" />
+    </radialGradient>
+  </defs>
+  <rect x="6" y="6" width="108" height="108" rx="24" fill="url(#bgFat)" stroke="#84cc16" stroke-width="3" />
+  
+  <path d="M60 20 C76 20 92 48 92 72 C92 90 78 100 60 100 C42 100 28 90 28 72 C28 48 44 20 60 20 Z" fill="#1a2e05" stroke="#a3e635" stroke-width="2.5" />
+  
+  <path d="M60 26 C73 26 86 50 86 71 C86 86 74 94 60 94 C46 94 34 86 34 71 C34 50 47 26 60 26 Z" fill="url(#avoFlesh)" />
+  
+  <circle cx="60" cy="70" r="16" fill="url(#avoSeed)" stroke="#78350f" stroke-width="1.5" />
+  <ellipse cx="55" cy="64" rx="4" ry="2.5" transform="rotate(-30 55 64)" fill="#fde68a" opacity="0.6" />
+</svg>
